@@ -19,7 +19,7 @@ class WorkshopTheme {
       ),
       fontFamily: 'Roboto',
       fontFamilyFallback: const ['NotoSansArabic'], // bundled Arabic font
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: AppColors.cardSurface,
         elevation: 3,
         shape: RoundedRectangleBorder(
@@ -90,7 +90,7 @@ class WorkshopTheme {
         onSurface: AppColors.lightTextPrimary,
       ),
       fontFamily: 'Roboto',
-      cardTheme: CardThemeData(
+      cardTheme: CardTheme(
         color: AppColors.lightCardSurface,
         elevation: 0.5,
         shadowColor: const Color(0x0F000000),

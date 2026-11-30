@@ -74,15 +74,27 @@ class Elm327Driver {
   Future<String> sendRaw(String command, {Duration timeout = const Duration(seconds: 4)}) =>
       executeCommand(command, timeout: timeout);
 
-  /// Synchronized command execution with safe timeout handling and desynchronization prevention
-  Future<String> executeCommand(String command, {Duration timeout = const Duration(seconds: 4)}) async {
+  Future<void> _queueTail = Future<void>.value();
+
+  Future<T> _synchronized<T>(Future<T> Function() action) {
+    final completer = Completer<T>();
+    _queueTail = _queueTail.catchError((_) {}).then((_) async {
+      try {
+        completer.complete(await action());
+      } catch (e, st) {
+        completer.completeError(e, st);
+      }
+    });
+    return completer.future;
+  }
+
+  /// Synchronized FIFO command execution with timeout scaling and clean logging
+  Future<String> executeCommand(String command, {Duration timeout = const Duration(seconds: 4)}) =>
+      _synchronized(() => _executeUnlocked(command, timeout: timeout));
+
+  Future<String> _executeUnlocked(String command, {Duration timeout = const Duration(seconds: 4)}) async {
     if (!connection.isConnected) {
       throw Exception("OBD adapter is not connected");
-    }
-
-    // Wait for any active in-flight command
-    while (_currentCommandCompleter != null && !_currentCommandCompleter!.isCompleted) {
-      await Future.delayed(const Duration(milliseconds: 25));
     }
 
     _receiveBuffer.clear();
@@ -117,30 +129,45 @@ class Elm327Driver {
     }
   }
 
-  /// Send command to a specific CAN ECU module by setting header (e.g., 7E0=ECM, 7E1=TCM, 7E2=ABS, 7E3=SRS, 7E4=BCM)
+  Future<String> _sendAtUnlockedSafe(String atCmd, {Duration timeout = const Duration(seconds: 2)}) async {
+    try {
+      return await _executeUnlocked(atCmd, timeout: timeout);
+    } catch (_) {
+      return "";
+    }
+  }
+
+  /// Send command atomically to a specific CAN ECU module (header + RX filter + restore) without polling interference
   Future<String> sendToModule(
     String moduleHeaderHex,
     String command, {
     Duration timeout = const Duration(seconds: 3),
     bool setRxFilter = true,
-  }) async {
-    final cleanHeader = moduleHeaderHex.trim().toUpperCase();
-    final rxHeader = _deriveCanRxHeader(cleanHeader);
-    try {
-      await executeCommand("AT SH $cleanHeader", timeout: const Duration(milliseconds: 600));
-      if (setRxFilter && rxHeader != null && (_activeProtocol.isEmpty || _activeProtocol.toUpperCase().contains('CAN') || _activeProtocol.contains('15765') || _activeProtocol == 'Unknown')) {
-        await _sendAtCommandSafe("AT CRA $rxHeader", timeout: const Duration(milliseconds: 500));
-      }
-      final resp = await executeCommand(command, timeout: timeout);
-      return resp;
-    } finally {
-      // Restore broadcast header and clear CAN receive filter
-      try {
-        await _sendAtCommandSafe("AT AR", timeout: const Duration(milliseconds: 400));
-        await executeCommand("AT SH 7DF", timeout: const Duration(milliseconds: 400));
-      } catch (_) {}
-    }
-  }
+  }) =>
+      _synchronized(() async {
+        final cleanHeader = moduleHeaderHex.trim().toUpperCase();
+        final rxHeader = _deriveCanRxHeader(cleanHeader);
+        try {
+          await _executeUnlocked("AT SH $cleanHeader", timeout: const Duration(milliseconds: 600));
+          if (setRxFilter &&
+              rxHeader != null &&
+              (_activeProtocol.isEmpty ||
+                  _activeProtocol.toUpperCase().contains('CAN') ||
+                  _activeProtocol.contains('15765') ||
+                  _activeProtocol == 'Unknown')) {
+            await _sendAtUnlockedSafe("AT CRA $rxHeader", timeout: const Duration(milliseconds: 500));
+          }
+          return await _executeUnlocked(command, timeout: timeout);
+        } finally {
+          // Restore broadcast header and clear CAN receive filter atomically before next queued command
+          try {
+            await _sendAtUnlockedSafe("AT AR", timeout: const Duration(milliseconds: 400));
+            if (connection.isConnected) {
+              await _executeUnlocked("AT SH 7DF", timeout: const Duration(milliseconds: 400));
+            }
+          } catch (_) {}
+        }
+      });
 
   static String? _deriveCanRxHeader(String txHeaderHex) {
     final clean = txHeaderHex.replaceAll('0X', '').trim();
@@ -164,7 +191,7 @@ class Elm327Driver {
   }
 
   /// Professional ELM327 handshake with auto-fallback for all Egyptian vehicles
-  Future<bool> initialize({String? specificProtocolCmd}) async {
+  Future<bool> initialize({String? specificProtocolCmd, bool fastProbe = false}) async {
     _state = ElmDriverState.initializing;
     _setupStreamListener();
 
@@ -226,7 +253,7 @@ class Elm327Driver {
       _state = ElmDriverState.adapterConnected;
 
       // 5. Connect to vehicle ECU
-      final ecuOk = await connectToEcu(specificProtocolCmd: specificProtocolCmd);
+      final ecuOk = await connectToEcu(specificProtocolCmd: specificProtocolCmd, fastProbe: fastProbe);
       if (ecuOk) {
         _state = ElmDriverState.ready;
         _isEcuConnected = true;
@@ -271,9 +298,12 @@ class Elm327Driver {
 
   static bool _isKLine(String sp) => const ["AT SP 3", "AT SP 4", "AT SP 5"].contains(sp);
 
-  Future<bool> _tryProtocol(String sp) async {
+  Future<bool> _tryProtocol(String sp, {Duration? maxTimeout}) async {
     sp = _normalizeSp(sp);
-    final timeout = _protocolTimeouts[sp] ?? const Duration(seconds: 5);
+    var timeout = _protocolTimeouts[sp] ?? const Duration(seconds: 5);
+    if (maxTimeout != null && timeout > maxTimeout) {
+      timeout = maxTimeout;
+    }
     final sw = Stopwatch()..start();
     // Wake the adapter if the previous attempt left it busy, then select the protocol.
     await _sendAtCommandSafe("AT SP ${sp.substring(sp.length - 1)}", timeout: const Duration(milliseconds: 900));
@@ -296,17 +326,22 @@ class Elm327Driver {
   /// Negotiate ECU protocol. A chosen protocol is tried first, then the adapter's own
   /// automatic search, then every protocol one by one with a protocol-appropriate wait
   /// (old cars first: slow-init K-line and J1850 before CAN).
-  Future<bool> connectToEcu({String? specificProtocolCmd}) async {
+  Future<bool> connectToEcu({String? specificProtocolCmd, bool fastProbe = false}) async {
     protocolAttempts.clear();
     if (specificProtocolCmd != null && specificProtocolCmd.isNotEmpty && _normalizeSp(specificProtocolCmd) != "AT SP 0") {
-      if (await _tryProtocol(specificProtocolCmd)) return true;
+      if (await _tryProtocol(specificProtocolCmd, maxTimeout: fastProbe ? const Duration(seconds: 3) : null)) {
+        return true;
+      }
     }
 
     // Adapter's own automatic search (AT SP 0). It prints SEARCHING... and may take 10+ s on old cars.
     final swAuto = Stopwatch()..start();
     await _sendAtCommandSafe(ObdCommands.autoProtocol, timeout: const Duration(milliseconds: 900));
     await Future.delayed(const Duration(milliseconds: 60));
-    final auto = await executeCommand("0100", timeout: _protocolTimeouts["AT SP 0"]!);
+    final auto = await executeCommand(
+      "0100",
+      timeout: fastProbe ? const Duration(seconds: 6) : _protocolTimeouts["AT SP 0"]!,
+    );
     final autoOk = _isEcuResponseValid(auto);
     protocolAttempts.add("AT SP 0 (auto): ${autoOk ? 'ECU answered' : auto.replaceAll(RegExp(r'\s+'), ' ')} (${(swAuto.elapsedMilliseconds / 1000).toStringAsFixed(1)} s)");
     if (autoOk) {
@@ -319,20 +354,29 @@ class Elm327Driver {
       return true;
     }
 
-    const order = [
-      "AT SP 5", // ISO 14230-4 KWP fast init (many Hyundai/Kia/Daewoo/Suzuki)
-      "AT SP 3", // ISO 9141-2 (Toyota, Mitsubishi, older Hyundai/Kia, Renault, Peugeot)
-      "AT SP 4", // ISO 14230-4 KWP 5-baud init
-      "AT SP 2", // SAE J1850 VPW (older GM)
-      "AT SP 1", // SAE J1850 PWM (older Ford)
-      "AT SP 6", // CAN 11-bit 500k
-      "AT SP 7", // CAN 29-bit 500k
-      "AT SP 8", // CAN 11-bit 250k
-      "AT SP 9", // CAN 29-bit 250k
-    ];
+    final order = fastProbe
+        ? const [
+            "AT SP 6", // CAN 11-bit 500k
+            "AT SP 5", // ISO 14230-4 KWP fast init
+            "AT SP 3", // ISO 9141-2
+            "AT SP 7", // CAN 29-bit 500k
+          ]
+        : const [
+            "AT SP 5", // ISO 14230-4 KWP fast init (many Hyundai/Kia/Daewoo/Suzuki)
+            "AT SP 3", // ISO 9141-2 (Toyota, Mitsubishi, older Hyundai/Kia, Renault, Peugeot)
+            "AT SP 4", // ISO 14230-4 KWP 5-baud init
+            "AT SP 2", // SAE J1850 VPW (older GM)
+            "AT SP 1", // SAE J1850 PWM (older Ford)
+            "AT SP 6", // CAN 11-bit 500k
+            "AT SP 7", // CAN 29-bit 500k
+            "AT SP 8", // CAN 11-bit 250k
+            "AT SP 9", // CAN 29-bit 250k
+          ];
     for (final sp in order) {
       if (specificProtocolCmd != null && _normalizeSp(specificProtocolCmd) == sp) continue;
-      if (await _tryProtocol(sp)) return true;
+      if (await _tryProtocol(sp, maxTimeout: fastProbe ? const Duration(seconds: 3) : null)) {
+        return true;
+      }
     }
     return false;
   }

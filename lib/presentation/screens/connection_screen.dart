@@ -9,8 +9,6 @@ import '../../core/localization/status_localizer.dart';
 import '../../data/models/adapter_profile.dart';
 import '../../data/datasources/wifi_obd_connection.dart';
 import '../providers/obd_state.dart';
-import '../../domain/services/adapter_check.dart';
-import '../../domain/services/uds_read_service.dart';
 import '../widgets/adapter_check_result.dart';
 
 /// Connection manager screen for Bluetooth Classic, BLE 5.0, Wi-Fi, USB-OTG / Serial, and Universal Auto-Detect
@@ -212,18 +210,37 @@ class _ConnectionScreenState extends State<ConnectionScreen> with SingleTickerPr
                 icon: const Icon(Icons.fact_check_outlined, size: 18),
                 label: Text(AppLocalizations.of(context).checkAdapter20s, style: const TextStyle(fontSize: 12)),
                 onPressed: () async {
-                  final d = state.driver;
-                  if (d == null) return;
-                  showDialog(context: context, barrierDismissible: false, builder: (_) => const AlertDialog(content: SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))));
-                  final r = await AdapterCheck.run(d);
-                  if (!mounted) return;
-                  Navigator.of(context).pop();
-                  final isAr = AppLocalizations.of(context).localeName == 'ar';
-                  showDialog(context: context, builder: (_) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).adapterCheckTitle),
-                    content: SingleChildScrollView(child: AdapterCheckResultView(report: r, isAr: isAr)),
-                    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-                  ));
+                  if (state.driver == null) return;
+                  bool dialogOpen = true;
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => const AlertDialog(content: SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))),
+                  ).whenComplete(() => dialogOpen = false);
+                  try {
+                    final r = await state.runAdapterCheck();
+                    if (!mounted) return;
+                    if (dialogOpen) {
+                      Navigator.of(context).pop();
+                      dialogOpen = false;
+                    }
+                    if (r == null) return;
+                    final isAr = AppLocalizations.of(context).localeName == 'ar';
+                    showDialog(context: context, builder: (_) => AlertDialog(
+                      title: Text(AppLocalizations.of(context).adapterCheckTitle),
+                      content: SingleChildScrollView(child: AdapterCheckResultView(report: r, isAr: isAr)),
+                      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+                    ));
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                    }
+                  } finally {
+                    if (mounted && dialogOpen) {
+                      Navigator.of(context).pop();
+                      dialogOpen = false;
+                    }
+                  }
                 },
               ),
             ),
@@ -234,27 +251,46 @@ class _ConnectionScreenState extends State<ConnectionScreen> with SingleTickerPr
                 icon: const Icon(Icons.memory, size: 18),
                 label: Text(AppLocalizations.of(context).readModulesUds, style: const TextStyle(fontSize: 12)),
                 onPressed: () async {
-                  final d = state.driver;
-                  if (d == null) return;
-                  showDialog(context: context, barrierDismissible: false, builder: (_) => const AlertDialog(content: SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))));
-                  final r = await UdsReadService.run(d);
-                  if (!mounted) return;
-                  Navigator.of(context).pop();
-                  final lines = <String>[r.note, ''];
-                  for (final e in r.ecus.where((e) => e.answered)) {
-                    lines.add('Module ${e.header}');
-                    e.ident.forEach((k, v) => lines.add('  $k: $v'));
-                    if (e.dtcServiceAnswered) {
-                      lines.add(e.dtcs.isEmpty ? '  No fault codes stored' : '  Fault codes:');
-                      for (final c in e.dtcs) { lines.add('   ${c.code} (${c.statusText})'); }
+                  if (state.driver == null) return;
+                  bool dialogOpen = true;
+                  showDialog(
+                    context: context,
+                    barrierDismissible: false,
+                    builder: (_) => const AlertDialog(content: SizedBox(height: 60, child: Center(child: CircularProgressIndicator()))),
+                  ).whenComplete(() => dialogOpen = false);
+                  try {
+                    final r = await state.runUdsModuleRead();
+                    if (!mounted) return;
+                    if (dialogOpen) {
+                      Navigator.of(context).pop();
+                      dialogOpen = false;
                     }
-                    if (e.note.isNotEmpty) lines.add('  ${e.note}');
+                    if (r == null) return;
+                    final lines = <String>[r.note, ''];
+                    for (final e in r.ecus.where((e) => e.answered)) {
+                      lines.add('Module ${e.header}');
+                      e.ident.forEach((k, v) => lines.add('  $k: $v'));
+                      if (e.dtcServiceAnswered) {
+                        lines.add(e.dtcs.isEmpty ? '  No fault codes stored' : '  Fault codes:');
+                        for (final c in e.dtcs) { lines.add('   ${c.code} (${c.statusText})'); }
+                      }
+                      if (e.note.isNotEmpty) lines.add('  ${e.note}');
+                    }
+                    showDialog(context: context, builder: (_) => AlertDialog(
+                      title: Text(AppLocalizations.of(context).modulesUdsTitle),
+                      content: SingleChildScrollView(child: Text(lines.join('\n'), style: const TextStyle(fontSize: 12))),
+                      actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
+                    ));
+                  } catch (e) {
+                    if (mounted) {
+                      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('$e')));
+                    }
+                  } finally {
+                    if (mounted && dialogOpen) {
+                      Navigator.of(context).pop();
+                      dialogOpen = false;
+                    }
                   }
-                  showDialog(context: context, builder: (_) => AlertDialog(
-                    title: Text(AppLocalizations.of(context).modulesUdsTitle),
-                    content: SingleChildScrollView(child: Text(lines.join('\n'), style: const TextStyle(fontSize: 12))),
-                    actions: [TextButton(onPressed: () => Navigator.of(context).pop(), child: const Text('OK'))],
-                  ));
                 },
               ),
             ),

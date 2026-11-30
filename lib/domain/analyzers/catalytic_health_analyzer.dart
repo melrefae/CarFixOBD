@@ -25,8 +25,14 @@ class CatalyticHealthReport {
     required this.recommendation,
   });
 
-  bool get isHealthy => efficiencyPercent >= 85.0;
-  bool get isDegraded => efficiencyPercent < 70.0;
+  bool get isHealthy =>
+      state != CatalyticHealthState.insufficientData &&
+      !efficiencyPercent.isNaN &&
+      efficiencyPercent >= 85.0;
+  bool get isDegraded =>
+      state != CatalyticHealthState.insufficientData &&
+      !efficiencyPercent.isNaN &&
+      efficiencyPercent < 70.0;
 }
 
 class CatalyticHealthAnalyzer {
@@ -39,11 +45,11 @@ class CatalyticHealthAnalyzer {
   }) {
     if (upstreamVolts.length < 5 || downstreamVolts.length < 5) {
       return const CatalyticHealthReport(
-        efficiencyPercent: 95.0,
-        switchingRatio: 0.05,
+        efficiencyPercent: double.nan,
+        switchingRatio: double.nan,
         upstreamCrossCount: 0,
         downstreamCrossCount: 0,
-        avgDownstreamVoltage: 0.65,
+        avgDownstreamVoltage: double.nan,
         state: CatalyticHealthState.insufficientData,
         status: "Normal / Insufficient Samples",
         diagnosis: "Collecting oxygen sensor telemetry data...",
@@ -61,7 +67,7 @@ class CatalyticHealthAnalyzer {
     }
 
     int downCross = 0;
-    double downSum = 0.0;
+    double downSum = downstreamVolts[0];
     for (int i = 1; i < downstreamVolts.length; i++) {
       final prev = downstreamVolts[i - 1];
       final curr = downstreamVolts[i];
@@ -71,8 +77,22 @@ class CatalyticHealthAnalyzer {
       }
     }
 
-    final avgDown = downstreamVolts.isNotEmpty ? downSum / downstreamVolts.length : 0.65;
-    final ratio = downCross / (upCross == 0 ? 1 : upCross);
+    final avgDown = downSum / downstreamVolts.length;
+    if (upCross == 0) {
+      return CatalyticHealthReport(
+        efficiencyPercent: double.nan,
+        switchingRatio: double.nan,
+        upstreamCrossCount: 0,
+        downstreamCrossCount: downCross,
+        avgDownstreamVoltage: avgDown,
+        state: CatalyticHealthState.insufficientData,
+        status: "Insufficient Switching Baseline (Upstream B1S1 Static)",
+        diagnosis: "Upstream B1S1 sensor has not crossed 0.45V yet (cold open-loop or steady load). Wait for closed-loop switching before grading catalyst.",
+        recommendation: "Hold steady 2000 RPM for 15 seconds at operating temperature to record upstream switching transitions.",
+      );
+    }
+
+    final ratio = downCross / upCross;
     final clampedRatio = ratio.clamp(0.0, 1.0);
     final efficiency = (100.0 - (clampedRatio * 75.0)).clamp(25.0, 99.0);
 

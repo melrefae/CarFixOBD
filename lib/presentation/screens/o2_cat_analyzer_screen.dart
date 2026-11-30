@@ -32,11 +32,19 @@ class O2CatAnalyzerScreen extends StatelessWidget {
       downSpots.add(FlSpot(i.toDouble(), downVolts[i]));
     }
 
-    Color healthColor = AppColors.successGreen;
-    if (report.efficiencyPercent < 70.0) {
-      healthColor = AppColors.dangerRed;
-    } else if (report.efficiencyPercent < 85.0) {
-      healthColor = AppColors.primaryYellow;
+    final bool hasValidEfficiency =
+        report.state != CatalyticHealthState.insufficientData &&
+        !report.efficiencyPercent.isNaN;
+
+    Color healthColor = AppColors.textMuted;
+    if (hasValidEfficiency) {
+      if (report.efficiencyPercent < 70.0) {
+        healthColor = AppColors.dangerRed;
+      } else if (report.efficiencyPercent < 85.0) {
+        healthColor = AppColors.primaryYellow;
+      } else {
+        healthColor = AppColors.successGreen;
+      }
     }
 
     return Scaffold(
@@ -68,20 +76,23 @@ class O2CatAnalyzerScreen extends StatelessWidget {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            l10n.o2HealthTitle,
-                            style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textWhite),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            _o2StatusText(l10n, report),
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: healthColor),
-                          ),
-                        ],
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              l10n.o2HealthTitle,
+                              style: TextStyle(fontWeight: FontWeight.bold, fontSize: 16, color: AppColors.textWhite),
+                            ),
+                            const SizedBox(height: 4),
+                            Text(
+                              _o2StatusText(l10n, report),
+                              style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: healthColor),
+                            ),
+                          ],
+                        ),
                       ),
+                      const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                         decoration: BoxDecoration(
@@ -90,7 +101,9 @@ class O2CatAnalyzerScreen extends StatelessWidget {
                           border: Border.all(color: healthColor),
                         ),
                         child: Text(
-                          l10n.o2Efficiency(report.efficiencyPercent.toInt()),
+                          hasValidEfficiency
+                              ? l10n.o2Efficiency(report.efficiencyPercent.toInt())
+                              : '--%',
                           style: TextStyle(color: healthColor, fontWeight: FontWeight.bold, fontSize: 14),
                         ),
                       ),
@@ -100,7 +113,9 @@ class O2CatAnalyzerScreen extends StatelessWidget {
                   ClipRRect(
                     borderRadius: BorderRadius.circular(6),
                     child: LinearProgressIndicator(
-                      value: report.efficiencyPercent / 100.0,
+                      value: hasValidEfficiency
+                          ? (report.efficiencyPercent / 100.0).clamp(0.0, 1.0)
+                          : 0.0,
                       minHeight: 10,
                       backgroundColor: Colors.black38,
                       valueColor: AlwaysStoppedAnimation<Color>(healthColor),
@@ -112,7 +127,11 @@ class O2CatAnalyzerScreen extends StatelessWidget {
                     children: [
                       _buildMetricStat(l10n.o2Upstream, "${report.upstreamCrossCount}", AppColors.primaryYellow),
                       _buildMetricStat(l10n.o2Downstream, "${report.downstreamCrossCount}", AppColors.accentCyan),
-                      _buildMetricStat(l10n.o2Ratio, report.switchingRatio.toStringAsFixed(2), AppColors.electricBlue),
+                      _buildMetricStat(
+                        l10n.o2Ratio,
+                        report.switchingRatio.isNaN ? '--' : report.switchingRatio.toStringAsFixed(2),
+                        AppColors.electricBlue,
+                      ),
                     ],
                   ),
                 ],
@@ -133,25 +152,32 @@ class O2CatAnalyzerScreen extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                    children: [
-                      Text(
-                        l10n.o2Waveforms,
-                        style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textWhite),
-                      ),
-                      Row(
-                        children: [
-                          const Icon(Icons.circle, color: AppColors.primaryYellow, size: 10),
-                          const SizedBox(width: 4),
-                          Text(l10n.o2UpstreamShort, style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
-                          const SizedBox(width: 10),
-                          const Icon(Icons.circle, color: AppColors.accentCyan, size: 10),
-                          const SizedBox(width: 4),
-                          Text(l10n.o2DownstreamShort, style: TextStyle(fontSize: 10, color: AppColors.textMuted)),
-                        ],
-                      ),
-                    ],
+                  SizedBox(
+                    width: double.infinity,
+                    child: Wrap(
+                      alignment: WrapAlignment.spaceBetween,
+                      crossAxisAlignment: WrapCrossAlignment.center,
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: [
+                        Text(
+                          l10n.o2Waveforms,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textWhite),
+                        ),
+                        Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            const Icon(Icons.circle, color: AppColors.primaryYellow, size: 10),
+                            const SizedBox(width: 4),
+                            Text(l10n.o2UpstreamShort, style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
+                            const SizedBox(width: 10),
+                            const Icon(Icons.circle, color: AppColors.accentCyan, size: 10),
+                            const SizedBox(width: 4),
+                            Text(l10n.o2DownstreamShort, style: const TextStyle(fontSize: 10, color: AppColors.textMuted)),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                   const SizedBox(height: 12),
                   Expanded(

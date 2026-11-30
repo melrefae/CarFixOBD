@@ -28,9 +28,10 @@ class InspectionRecord {
 
   /// Cars are matched by VIN if known, else by plate (upper-case, no spaces).
   String get carKey {
+    final v = vin.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    if (v.isNotEmpty && v != 'N/A' && v != 'UNKNOWN') return 'VIN:$v';
     final p = plate.toUpperCase().replaceAll(RegExp(r'\s+'), '');
     if (p.isNotEmpty) return 'PLATE:$p';
-    if (vin.isNotEmpty) return 'VIN:$vin';
     return 'UNKNOWN';
   }
 
@@ -69,16 +70,22 @@ class JobLineItem {
   double qty;
   double unitPrice; // EGP
 
-  JobLineItem({this.description = '', this.isLabour = false, this.qty = 1, this.unitPrice = 0});
+  JobLineItem({
+    this.description = '',
+    this.isLabour = false,
+    double qty = 1,
+    double unitPrice = 0,
+  })  : qty = qty < 0 ? 0 : qty,
+        unitPrice = unitPrice < 0 ? 0 : unitPrice;
 
-  double get total => qty * unitPrice;
+  double get total => (qty < 0 ? 0.0 : qty) * (unitPrice < 0 ? 0.0 : unitPrice);
 
   Map<String, dynamic> toJson() => {'d': description, 'l': isLabour, 'q': qty, 'p': unitPrice};
   factory JobLineItem.fromJson(Map<String, dynamic> j) => JobLineItem(
         description: (j['d'] ?? '') as String,
         isLabour: (j['l'] ?? false) as bool,
-        qty: ((j['q'] ?? 1) as num).toDouble(),
-        unitPrice: ((j['p'] ?? 0) as num).toDouble(),
+        qty: (((j['q'] ?? 1) as num).toDouble()).clamp(0, double.infinity).toDouble(),
+        unitPrice: (((j['p'] ?? 0) as num).toDouble()).clamp(0, double.infinity).toDouble(),
       );
 }
 
@@ -111,18 +118,20 @@ class JobCard {
     this.complaint = '',
     this.findings = '',
     this.status = JobStatus.quote,
-    this.discount = 0,
-    this.vatPercent = 0,
+    double discount = 0,
+    double vatPercent = 0,
     List<JobLineItem>? items,
     this.inspectionId,
   })  : createdAt = createdAt ?? DateTime.now(),
+        discount = discount < 0 ? 0 : discount,
+        vatPercent = vatPercent < 0 ? 0 : vatPercent,
         items = items ?? [];
 
   double get subtotal => items.fold(0.0, (a, i) => a + i.total);
   double get partsTotal => items.where((i) => !i.isLabour).fold(0.0, (a, i) => a + i.total);
   double get labourTotal => items.where((i) => i.isLabour).fold(0.0, (a, i) => a + i.total);
-  double get afterDiscount => (subtotal - discount).clamp(0, double.infinity).toDouble();
-  double get vat => afterDiscount * vatPercent / 100.0;
+  double get afterDiscount => (subtotal - (discount < 0 ? 0.0 : discount)).clamp(0, double.infinity).toDouble();
+  double get vat => afterDiscount * (vatPercent < 0 ? 0.0 : vatPercent) / 100.0;
   double get total => afterDiscount + vat;
 
   Map<String, dynamic> toJson() => {
@@ -155,8 +164,8 @@ class JobCard {
       complaint: (j['complaint'] ?? '') as String,
       findings: (j['findings'] ?? '') as String,
       status: JobStatus.values[s.clamp(0, JobStatus.values.length - 1)],
-      discount: ((j['discount'] ?? 0) as num).toDouble(),
-      vatPercent: ((j['vatPercent'] ?? 0) as num).toDouble(),
+      discount: (((j['discount'] ?? 0) as num).toDouble()).clamp(0, double.infinity).toDouble(),
+      vatPercent: (((j['vatPercent'] ?? 0) as num).toDouble()).clamp(0, double.infinity).toDouble(),
       items: ((j['items'] ?? const []) as List).map((e) => JobLineItem.fromJson(Map<String, dynamic>.from(e as Map))).toList(),
       inspectionId: j['inspectionId'] as String?,
     );

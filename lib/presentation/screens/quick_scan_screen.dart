@@ -2,8 +2,10 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
+import '../../data/models/inspection_report.dart';
 import '../providers/obd_state.dart';
 import '../widgets/dtc_card_item.dart';
+import 'job_cards_screen.dart';
 import 'reports_screen.dart';
 
 /// Quick diagnostic scan screen (30-second automated health assessment)
@@ -26,6 +28,15 @@ class _QuickScanScreenState extends State<QuickScanScreen> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       Provider.of<ObdState>(context, listen: false).runQuickScan();
     });
+  }
+
+  @override
+  void dispose() {
+    _plateController.dispose();
+    _customerController.dispose();
+    _phoneController.dispose();
+    _notesController.dispose();
+    super.dispose();
   }
 
   @override
@@ -113,8 +124,8 @@ class _QuickScanScreenState extends State<QuickScanScreen> {
 
                   const SizedBox(height: 24),
 
-                  // Save job card section
-                  _buildSaveJobCardSection(context, state),
+                  // Save report & job card bridge section
+                  _buildSaveReportSection(context, state),
                 ],
               ),
             ),
@@ -209,7 +220,31 @@ class _QuickScanScreenState extends State<QuickScanScreen> {
     );
   }
 
-  Widget _buildSaveJobCardSection(BuildContext context, ObdState state) {
+  InspectionReport _draftReport(ObdState state, AppLocalizations l10n) {
+    final vehicleName = state.selectedVehicle != null
+        ? "${state.selectedVehicle!.make} ${state.selectedVehicle!.model}"
+        : (state.detectedVehicleInfo?.displaySummary ?? "Vehicle");
+    return InspectionReport(
+      id: DateTime.now().millisecondsSinceEpoch.toString(),
+      plateNumber: _plateController.text.trim(),
+      vin: state.currentVin,
+      customerName: _customerController.text.trim().isEmpty
+          ? l10n.walkInCustomer
+          : _customerController.text.trim(),
+      customerPhone: _phoneController.text.trim(),
+      vehicleMakeModel: vehicleName,
+      timestamp: DateTime.now(),
+      batteryVoltage: state.batteryVoltage,
+      milStatusOn: state.isMilOn,
+      dtcsFound: List.from(state.storedDtcs),
+      liveSensorsSnapshot: const {},
+      mechanicNotes: _notesController.text.trim(),
+    );
+  }
+
+  Widget _buildSaveReportSection(BuildContext context, ObdState state) {
+    final l10n = AppLocalizations.of(context);
+    final isAr = l10n.localeName == 'ar';
     return Card(
       color: AppColors.cardSurfaceHighlight,
       child: Padding(
@@ -218,56 +253,68 @@ class _QuickScanScreenState extends State<QuickScanScreen> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             Text(
-              AppLocalizations.of(context).saveJobCard,
+              l10n.saveReport,
               style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.primaryYellow),
             ),
             const SizedBox(height: 12),
             TextField(
               controller: _plateController,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).licensePlateLabel),
+              decoration: InputDecoration(labelText: l10n.licensePlateLabel),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _customerController,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).customerName),
+              decoration: InputDecoration(labelText: l10n.customerName),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _phoneController,
               keyboardType: TextInputType.phone,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).phoneWhatsappNumber),
+              decoration: InputDecoration(labelText: l10n.phoneWhatsappNumber),
             ),
             const SizedBox(height: 10),
             TextField(
               controller: _notesController,
               maxLines: 2,
-              decoration: InputDecoration(labelText: AppLocalizations.of(context).technicianNotes),
+              decoration: InputDecoration(labelText: l10n.technicianNotes),
             ),
             const SizedBox(height: 16),
             ElevatedButton.icon(
               icon: const Icon(Icons.save, color: Colors.black),
-              label: Text(AppLocalizations.of(context).saveReport),
+              label: Text(l10n.saveReport),
               onPressed: () async {
                 if (_plateController.text.trim().isEmpty) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).enterPlate), backgroundColor: AppColors.warningOrange),
+                    SnackBar(content: Text(l10n.enterPlate), backgroundColor: AppColors.warningOrange),
                   );
                   return;
                 }
 
                 await state.saveCurrentInspection(
                   plateNumber: _plateController.text.trim(),
-                  customerName: _customerController.text.trim().isEmpty ? AppLocalizations.of(context).walkInCustomer : _customerController.text.trim(),
+                  customerName: _customerController.text.trim().isEmpty ? l10n.walkInCustomer : _customerController.text.trim(),
                   customerPhone: _phoneController.text.trim(),
                   notes: _notesController.text.trim(),
                 );
 
                 if (mounted) {
                   ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(content: Text(AppLocalizations.of(context).jobCardSaved), backgroundColor: AppColors.successGreen),
+                    SnackBar(content: Text(l10n.saved), backgroundColor: AppColors.successGreen),
                   );
                   Navigator.push(context, MaterialPageRoute(builder: (_) => const ReportsScreen()));
                 }
+              },
+            ),
+            const SizedBox(height: 8),
+            OutlinedButton.icon(
+              icon: const Icon(Icons.request_quote_outlined),
+              label: Text(isAr ? 'فتح كارت شغل / مقايسة' : 'Create Job Card / Quote'),
+              onPressed: () {
+                final draft = _draftReport(state, l10n);
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (_) => JobCardEditScreen(reportPrefill: draft)),
+                );
               },
             ),
           ],

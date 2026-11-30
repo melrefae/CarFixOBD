@@ -1,5 +1,3 @@
-// ignore: unused_import
-import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -15,8 +13,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get deleteThisVisit => 'Delete this visit?';
 
   @override
-  String get theSavedRecordAndIts =>
-      'The saved record and its PDF are removed from this phone.';
+  String get theSavedRecordAndIts => 'The saved record and its PDF are removed from this phone.';
 
   @override
   String get cancel => 'Cancel';
@@ -28,8 +25,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get carHistory => 'Car History';
 
   @override
-  String get noSavedVisitsYetFinish =>
-      'No saved visits yet. Finish an inspection and press \"Save visit\".';
+  String get noSavedVisitsYetFinish => 'No saved visits yet. Finish an inspection and press \"Save visit\".';
 
   @override
   String get searchPlateCustomerVin => 'Search plate, customer, VIN';
@@ -152,8 +148,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get continueSavedDraft => 'Continue saved draft?';
 
   @override
-  String get anUnfinishedInspectionWasSaved =>
-      'An unfinished inspection was saved on this phone.';
+  String get anUnfinishedInspectionWasSaved => 'An unfinished inspection was saved on this phone.';
 
   @override
   String unfinishedInspectionFor(Object p0) {
@@ -191,8 +186,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get next => 'Next';
 
   @override
-  String get thisStepReadsOnlyWhat =>
-      'This step reads only what the car reports: odometer in the ECUs, stored codes and clearing history, VIN, battery voltage, misfires. Everything else is entered by hand in step 2.';
+  String get thisStepReadsOnlyWhat => 'This step reads only what the car reports: odometer in the ECUs, stored codes and clearing history, VIN, battery voltage, misfires. Everything else is entered by hand in step 2.';
 
   @override
   String get adapterConnected => 'Adapter connected';
@@ -213,8 +207,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get readAgain => 'Read again';
 
   @override
-  String get carReadingsRestoredFromThe =>
-      'Car readings restored from the saved draft. Read again to refresh them.';
+  String get carReadingsRestoredFromThe => 'Car readings restored from the saved draft. Read again to refresh them.';
 
   @override
   String get skipNoCarHandInspection => 'Skip, no car (hand inspection only)';
@@ -235,23 +228,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get misfires => 'Misfires';
 
   @override
-  String get valuesTheCarDidNot =>
-      'Values the car did not answer are shown as not read. Not a final verdict: finish step 2.';
+  String get valuesTheCarDidNot => 'Values the car did not answer are shown as not read. Not a final verdict: finish step 2.';
 
   @override
-  String get handEnteredAnythingLeftEmpty =>
-      'Hand-entered. Anything left empty or \"not checked\" is printed as not checked, never as OK.';
+  String get handEnteredAnythingLeftEmpty => 'Hand-entered. Anything left empty or \"not checked\" is printed as not checked, never as OK.';
 
   @override
   String get odometerShownKm => 'Odometer shown (km)';
 
   @override
-  String get paintThicknessUmGaugeNeeded =>
-      'Paint thickness (um), gauge needed';
+  String get paintThicknessUmGaugeNeeded => 'Paint thickness (um), gauge needed';
 
   @override
-  String get bodyNotesDentsPanelGaps =>
-      'Body notes (dents, panel gaps, rust, glass)';
+  String get bodyNotesDentsPanelGaps => 'Body notes (dents, panel gaps, rust, glass)';
 
   @override
   String get tiresTreadDepthMm => 'Tires: tread depth (mm)';
@@ -314,8 +303,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get leak => 'Leak';
 
   @override
-  String get theReportPrintsCarReadings =>
-      'The report prints car readings and hand-entered data in separate sections. The score is a simple formula from the car readings, not a verdict.';
+  String get theReportPrintsCarReadings => 'The report prints car readings and hand-entered data in separate sections. The score is a simple formula from the car readings, not a verdict.';
 
   @override
   String get fromTheCar => 'From the car';
@@ -324,8 +312,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get fromTheCarSavedReadings => 'From the car (saved readings)';
 
   @override
-  String get noCarReadingHandInspection =>
-      'No car reading, hand inspection only';
+  String get noCarReadingHandInspection => 'No car reading, hand inspection only';
 
   @override
   String get paint => 'Paint';
@@ -385,8 +372,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get backupOfSavedVisitsAnd => 'Backup of saved visits and job cards';
 
   @override
-  String get savedDataLivesOnlyOn =>
-      'Saved data lives only on this phone. Export a file and keep it somewhere safe (WhatsApp to yourself, Drive, email). Import adds records from a backup and never overwrites what is already here.';
+  String get savedDataLivesOnlyOn => 'Saved data lives only on this phone. Export a file and keep it somewhere safe (WhatsApp to yourself, Drive, email). Import adds records from a backup and never overwrites what is already here.';
 
   @override
   String get exportBackup => 'Export backup';
@@ -499,8 +485,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get labExperimentalPin => 'Lab (experimental, PIN)';
 
   @override
-  String get labFeaturesUnverified =>
-      'Resets, coding, immobilizer, actuators, ADAS, DPF, EV, scope, dyno. Not verified on a car.';
+  String get labFeaturesUnverified => 'Resets, coding, immobilizer, actuators, ADAS, DPF, EV, scope, dyno. Not verified on a car.';
 
   @override
   String get moreTools => 'More tools';
@@ -566,26 +551,22 @@ class AppLocalizationsEn extends AppLocalizations {
   String get tapToSelectVehicle => 'Tap to select vehicle & start full test';
 
   @override
-  String get fullScanSubtitle =>
-      '10-stage full network scan, deep health index & PDF report';
+  String get fullScanSubtitle => '10-stage full network scan, deep health index & PDF report';
 
   @override
   String get quickScan30s => 'Quick Scan (30s)';
 
   @override
-  String get quickScanSubtitle =>
-      'Instant 30s vehicle scan: DTCs, Live Sensors, VIN & Voltage';
+  String get quickScanSubtitle => 'Instant 30s vehicle scan: DTCs, Live Sensors, VIN & Voltage';
 
   @override
-  String get connectAdapterFirst =>
-      'Please connect to a real OBD adapter (Bluetooth Classic, BLE, Wi-Fi, or USB OTG) first.';
+  String get connectAdapterFirst => 'Please connect to a real OBD adapter (Bluetooth Classic, BLE, Wi-Fi, or USB OTG) first.';
 
   @override
   String get workshopSettings => 'Workshop & Center Settings';
 
   @override
-  String get workshopBrandingSaved =>
-      'Workshop branding and alarm settings saved successfully! ✅';
+  String get workshopBrandingSaved => 'Workshop branding and alarm settings saved successfully! ✅';
 
   @override
   String get suiteTagline => 'Automotive Diagnostic & Fleet Telemetry Suite';
@@ -618,8 +599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get enableAlarmSounds => 'Enable Alarm Sounds & Haptic Vibrate';
 
   @override
-  String get alarmSoundsSubtitle =>
-      'Triggers popup alert and haptic feedback when a sensor exceeds safe limits';
+  String get alarmSoundsSubtitle => 'Triggers popup alert and haptic feedback when a sensor exceeds safe limits';
 
   @override
   String get engineOverheatLimit => 'Engine Overheating Alarm Limit:';
@@ -637,8 +617,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoReconnectLaunch => 'Auto-reconnect on app launch';
 
   @override
-  String get autoReconnectSubtitle =>
-      'Automatically connects to the last paired adapter on startup';
+  String get autoReconnectSubtitle => 'Automatically connects to the last paired adapter on startup';
 
   @override
   String get pairedObdAdapter => 'Paired OBD Adapter';
@@ -647,8 +626,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get forget => 'Forget';
 
   @override
-  String get noSavedAdapterYet =>
-      'No saved adapter yet. Connect your adapter to save it for auto-reconnect.';
+  String get noSavedAdapterYet => 'No saved adapter yet. Connect your adapter to save it for auto-reconnect.';
 
   @override
   String get saveWorkshopSettings => 'Save Workshop Settings';
@@ -678,8 +656,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get wifiSettingsTitle => 'ELM327 Wi-Fi Configuration:';
 
   @override
-  String get wifiDescription =>
-      'Most Wi-Fi OBD adapters in Egypt broadcast an SSID named \'WiFi_OBDII\' and use default IP 192.168.0.10 on port 35000.';
+  String get wifiDescription => 'Most Wi-Fi OBD adapters in Egypt broadcast an SSID named \'WiFi_OBDII\' and use default IP 192.168.0.10 on port 35000.';
 
   @override
   String get adapterAddressLabel => 'Adapter Address (IP:Port)';
@@ -714,8 +691,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get autoDetectSubtitle =>
-      'Probes USB-OTG / Paired Serial, BT Classic, BLE 5.0 & Wi-Fi automatically + auto-detects car VIN/Model';
+  String get autoDetectSubtitle => 'Probes USB-OTG / Paired Serial, BT Classic, BLE 5.0 & Wi-Fi automatically + auto-detects car VIN/Model';
 
   @override
   String get autoDetecting => 'Auto-Detecting...';
@@ -738,8 +714,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshPaired => 'Refresh Paired';
 
   @override
-  String get pairedNonAndroidNote =>
-      'On laptop/desktop or non-Android devices, check USB / Serial tab for paired Bluetooth COM/cu ports or BLE 5.0 tab.';
+  String get pairedNonAndroidNote => 'On laptop/desktop or non-Android devices, check USB / Serial tab for paired Bluetooth COM/cu ports or BLE 5.0 tab.';
 
   @override
   String get listeningNearby => 'Listening for nearby Bluetooth adapters...';
@@ -764,15 +739,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get autoProbeWifi => 'Auto-Probe Active Wi-Fi OBD Gateway';
 
   @override
-  String get noWifiGateway =>
-      'No Wi-Fi ELM327 gateway responded on standard ports.';
+  String get noWifiGateway => 'No Wi-Fi ELM327 gateway responded on standard ports.';
 
   @override
   String get bleTitle => 'Bluetooth Low Energy (BLE 4.0 / 5.0 GATT)';
 
   @override
-  String get bleDescription =>
-      'Scans live nearby BLE peripherals supporting Nordic UART (6E400001), 0xFFF0 (Veepeak/Vgate), 0x18F0 (OBDLink/vLinker), and 0xFFE0 GATT characteristics.';
+  String get bleDescription => 'Scans live nearby BLE peripherals supporting Nordic UART (6E400001), 0xFFF0 (Veepeak/Vgate), 0x18F0 (OBDLink/vLinker), and 0xFFE0 GATT characteristics.';
 
   @override
   String get scanningBle => 'Scanning Nearby BLE Peripherals...';
@@ -792,8 +765,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get searchingBle => 'Searching BLE advertisements...';
 
   @override
-  String get tapScanBle =>
-      'Tap \'Scan Nearby BLE OBD Adapters\' above to discover powered BLE dongles.';
+  String get tapScanBle => 'Tap \'Scan Nearby BLE OBD Adapters\' above to discover powered BLE dongles.';
 
   @override
   String bleIdRssi(Object id, Object rssi) {
@@ -810,8 +782,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get usbSerialTitle => 'USB OTG & Serial / Paired COM Ports';
 
   @override
-  String get usbSerialDescription =>
-      'Real Android USB-OTG drivers (FTDI, CH340, CP2102, PL2303, CDC-ACM) plus macOS/Linux POSIX serial & paired Bluetooth serial ports (/dev/cu.*).';
+  String get usbSerialDescription => 'Real Android USB-OTG drivers (FTDI, CH340, CP2102, PL2303, CDC-ACM) plus macOS/Linux POSIX serial & paired Bluetooth serial ports (/dev/cu.*).';
 
   @override
   String get enumeratingPorts => 'Enumerating Attached Ports...';
@@ -825,8 +796,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get noUsbDetected =>
-      'No USB OTG cables or OBD serial ports detected right now. Plug in USB cable or pair Bluetooth adapter, then tap Refresh.';
+  String get noUsbDetected => 'No USB OTG cables or OBD serial ports detected right now. Plug in USB cable or pair Bluetooth adapter, then tap Refresh.';
 
   @override
   String portLine(Object port, Object transport) {
@@ -846,8 +816,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get openSerialPort => 'Open Specified Serial Port';
 
   @override
-  String get noDtcsFound =>
-      'No trouble codes found. ECU reports healthy status!';
+  String get noDtcsFound => 'No trouble codes found. ECU reports healthy status!';
 
   @override
   String get vinLabel => 'Chassis Number (VIN):';
@@ -874,8 +843,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get rescan => 'Rescan';
 
   @override
-  String get scanningVinMil =>
-      'Scanning VIN, MIL status, DTCs, and system voltage...';
+  String get scanningVinMil => 'Scanning VIN, MIL status, DTCs, and system voltage...';
 
   @override
   String detectedDtcs(Object count) {
@@ -889,12 +857,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get optimalHealth => 'Engine & Emissions in Optimal Health';
 
   @override
-  String get codesDetectedCel =>
-      'Trouble Codes Detected & Check Engine Active!';
+  String get codesDetectedCel => 'Trouble Codes Detected & Check Engine Active!';
 
   @override
-  String get noMisfires =>
-      'No misfires, catalyst, or emission-related trouble codes logged in ECU.';
+  String get noMisfires => 'No misfires, catalyst, or emission-related trouble codes logged in ECU.';
 
   @override
   String get saveJobCard => 'Save Inspection Job Card:';
@@ -930,19 +896,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get permanentDtcs => 'Permanent Trouble Codes (Mode 0A)';
 
   @override
-  String get searchDtcHint =>
-      'Search DTC code or keyword (e.g., P0300, Misfire)...';
+  String get searchDtcHint => 'Search DTC code or keyword (e.g., P0300, Misfire)...';
 
   @override
   String get clearDtcsButton => 'Clear Trouble Codes & Reset MIL (Mode 04)';
 
   @override
-  String get dtcsClearedSuccess =>
-      'Diagnostic trouble codes cleared and MIL light reset successfully!';
+  String get dtcsClearedSuccess => 'Diagnostic trouble codes cleared and MIL light reset successfully!';
 
   @override
-  String get dtcsClearedFail =>
-      'Failed to clear trouble codes. Ensure Key is ON and Engine is OFF.';
+  String get dtcsClearedFail => 'Failed to clear trouble codes. Ensure Key is ON and Engine is OFF.';
 
   @override
   String clearPartialRemaining(Object codes, Object count) {
@@ -950,8 +913,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get clearUnconfirmed =>
-      'The ECU accepted the clear but the read-back could not confirm it. Read the codes again.';
+  String get clearUnconfirmed => 'The ECU accepted the clear but the read-back could not confirm it. Read the codes again.';
 
   @override
   String get noStoredDtcs => 'No confirmed trouble codes found.';
@@ -1037,15 +999,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshFreezeFrame => 'Refresh Freeze Frame';
 
   @override
-  String get queryingFreezeFrame =>
-      'Querying Freeze Frame data from ECU (Mode 02)...';
+  String get queryingFreezeFrame => 'Querying Freeze Frame data from ECU (Mode 02)...';
 
   @override
   String get noFreezeFrame => 'No Freeze Frame logged in ECU memory';
 
   @override
-  String get freezeFrameStoredWhen =>
-      'Freeze frame data is stored only when a confirmed DTC is first triggered';
+  String get freezeFrameStoredWhen => 'Freeze frame data is stored only when a confirmed DTC is first triggered';
 
   @override
   String get triggeringFaultCode => 'Triggering Fault Code:';
@@ -1094,12 +1054,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get leanCondition =>
-      'lean condition (intake vacuum leak or low fuel pressure)';
+  String get leanCondition => 'lean condition (intake vacuum leak or low fuel pressure)';
 
   @override
-  String get richCondition =>
-      'rich condition (dripping injector or restricted air intake)';
+  String get richCondition => 'rich condition (dripping injector or restricted air intake)';
 
   @override
   String get normalCondition => 'normal air-fuel ratio';
@@ -1144,8 +1102,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get noReportsFound => 'No saved inspection reports found';
 
   @override
-  String get noReportsHint =>
-      'Run a \'Quick Scan\' to generate and save customer inspection reports';
+  String get noReportsHint => 'Run a \'Quick Scan\' to generate and save customer inspection reports';
 
   @override
   String get deleteReportTooltip => 'Delete Report';
@@ -1258,8 +1215,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshReadiness => 'Refresh Readiness';
 
   @override
-  String get readinessQuerying =>
-      'Querying I/M Readiness drive cycle monitors (Mode 01 PID 01)...';
+  String get readinessQuerying => 'Querying I/M Readiness drive cycle monitors (Mode 01 PID 01)...';
 
   @override
   String get readinessNoData => 'No readiness monitor data retrieved yet';
@@ -1278,8 +1234,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get readinessTip =>
-      'Pre-purchase Inspection Tip: If the Check Engine Light is OFF but several monitors show \'Incomplete\', this indicates fault codes were cleared recently to temporarily hide the light without completing a full drive cycle!';
+  String get readinessTip => 'Pre-purchase Inspection Tip: If the Check Engine Light is OFF but several monitors show \'Incomplete\', this indicates fault codes were cleared recently to temporarily hide the light without completing a full drive cycle!';
 
   @override
   String get readinessSubtitle => 'Subsystem Readiness Status:';
@@ -1297,8 +1252,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get refreshEcuDetails => 'Refresh ECU Details';
 
   @override
-  String get ecuQuerying =>
-      'Querying VIN and calibration identification numbers (Mode 09)...';
+  String get ecuQuerying => 'Querying VIN and calibration identification numbers (Mode 09)...';
 
   @override
   String get ecuModuleLabel => 'Electronic Control Module:';
@@ -1316,31 +1270,25 @@ class AppLocalizationsEn extends AppLocalizations {
   String get calIdLabel => 'Calibration ID (CALID):';
 
   @override
-  String get calIdSubtitle =>
-      'Software revision and firmware version installed on the engine control unit';
+  String get calIdSubtitle => 'Software revision and firmware version installed on the engine control unit';
 
   @override
   String get cvnLabel => 'Calibration Verification Number (CVN):';
 
   @override
-  String get cvnSubtitle =>
-      'Cryptographic checksum ensuring software calibration integrity and authenticity';
+  String get cvnSubtitle => 'Cryptographic checksum ensuring software calibration integrity and authenticity';
 
   @override
-  String get vinSubtitle =>
-      'Standard vehicle electronic identification number stored in ECU flash memory';
+  String get vinSubtitle => 'Standard vehicle electronic identification number stored in ECU flash memory';
 
   @override
-  String get protocolSubtitle =>
-      'Active serial communications bus protocol over OBD-II DLC connector';
+  String get protocolSubtitle => 'Active serial communications bus protocol over OBD-II DLC connector';
 
   @override
-  String get ecuTechNoteTitle =>
-      'Technician Note (ECU Software & Remap Check):';
+  String get ecuTechNoteTitle => 'Technician Note (ECU Software & Remap Check):';
 
   @override
-  String get ecuTechNoteBody =>
-      'CALID and CVN codes are used by service centers to verify whether vehicle software has been altered with aftermarket ECU tunes/remaps, or if an official OEM factory reflash is needed to resolve technical service bulletins.';
+  String get ecuTechNoteBody => 'CALID and CVN codes are used by service centers to verify whether vehicle software has been altered with aftermarket ECU tunes/remaps, or if an official OEM factory reflash is needed to resolve technical service bulletins.';
 
   @override
   String get terminalTitle => 'OBD Terminal';
@@ -1349,12 +1297,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearTerminalTooltip => 'Clear Terminal Logs';
 
   @override
-  String get terminalReadyHint =>
-      'ELM327 Serial Terminal Ready.\nType an AT or OBD command below or tap a quick shortcut above.';
+  String get terminalReadyHint => 'ELM327 Serial Terminal Ready.\nType an AT or OBD command below or tap a quick shortcut above.';
 
   @override
-  String get terminalInputHint =>
-      'Enter AT or OBD command (e.g. AT RV or 01 0C)...';
+  String get terminalInputHint => 'Enter AT or OBD command (e.g. AT RV or 01 0C)...';
 
   @override
   String get sendCommandTooltip => 'Send Command';
@@ -1401,19 +1347,16 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get mode06Subtitle =>
-      'Reads early cylinder misfire counters, catalyst & O2 margins before a Check Engine light triggers.';
+  String get mode06Subtitle => 'Reads early cylinder misfire counters, catalyst & O2 margins before a Check Engine light triggers.';
 
   @override
-  String get mode06ConnectFirst =>
-      'Connect an OBD adapter to query real-time Mode \$06 component monitors.';
+  String get mode06ConnectFirst => 'Connect an OBD adapter to query real-time Mode \$06 component monitors.';
 
   @override
   String get mode06Scanning => 'Interrogating ECU Mode \$06 Test IDs...';
 
   @override
-  String get mode06NoResults =>
-      'No Mode \$06 test records returned by this ECU for the current filter.';
+  String get mode06NoResults => 'No Mode \$06 test records returned by this ECU for the current filter.';
 
   @override
   String get mode06Rescan => 'Re-Scan Mode \$06';
@@ -1543,8 +1486,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusBluetoothFailed =>
-      'Could not connect to adapter. Please check Bluetooth pairing and power.';
+  String get statusBluetoothFailed => 'Could not connect to adapter. Please check Bluetooth pairing and power.';
 
   @override
   String statusConnectingWifi(String p0) {
@@ -1552,8 +1494,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusWifiFailed =>
-      'Could not connect to Wi-Fi adapter. Ensure you are connected to its Wi-Fi network.';
+  String get statusWifiFailed => 'Could not connect to Wi-Fi adapter. Ensure you are connected to its Wi-Fi network.';
 
   @override
   String statusConnectingBle(String p0) {
@@ -1561,8 +1502,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusBleGattFailed =>
-      'Could not establish GATT connection with BLE adapter. Ensure adapter is powered and nearby.';
+  String get statusBleGattFailed => 'Could not establish GATT connection with BLE adapter. Ensure adapter is powered and nearby.';
 
   @override
   String statusOpeningSerial(String p0) {
@@ -1570,12 +1510,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusSerialFailed =>
-      'Could not open USB/Serial connection. Check cable, Bluetooth power, or permissions.';
+  String get statusSerialFailed => 'Could not open USB/Serial connection. Check cable, Bluetooth power, or permissions.';
 
   @override
-  String get statusAutoDetecting =>
-      'Auto-detecting OBD adapter across USB, Bluetooth, BLE & Wi-Fi...';
+  String get statusAutoDetecting => 'Auto-detecting OBD adapter across USB, Bluetooth, BLE & Wi-Fi...';
 
   @override
   String statusCheckingRecent(String p0) {
@@ -1607,8 +1545,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusNoAdapterFound =>
-      'No active OBD adapter found across USB, Bluetooth, BLE, or Wi-Fi. Plug into vehicle OBD-II port and retry.';
+  String get statusNoAdapterFound => 'No active OBD adapter found across USB, Bluetooth, BLE, or Wi-Fi. Plug into vehicle OBD-II port and retry.';
 
   @override
   String statusAutoConnectFailed(String p0) {
@@ -1616,8 +1553,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusAuditing =>
-      'Auditing genuine multi-ECU telemetry for pre-purchase evaluation...';
+  String get statusAuditing => 'Auditing genuine multi-ECU telemetry for pre-purchase evaluation...';
 
   @override
   String statusAuditDone(String p0) {
@@ -1625,12 +1561,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusEvaluating =>
-      'Evaluating available OBD adapters for auto-connection...';
+  String get statusEvaluating => 'Evaluating available OBD adapters for auto-connection...';
 
   @override
-  String get statusNoBtDevices =>
-      'No Bluetooth devices available to auto-connect.';
+  String get statusNoBtDevices => 'No Bluetooth devices available to auto-connect.';
 
   @override
   String statusBestMatched(String p0, String p1) {
@@ -1638,15 +1572,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusHandshakeFailed =>
-      'Could not complete ELM327 handshake with paired Bluetooth devices.';
+  String get statusHandshakeFailed => 'Could not complete ELM327 handshake with paired Bluetooth devices.';
 
   @override
   String get statusRequestingBtPerm => 'Requesting Bluetooth permissions...';
 
   @override
-  String get statusScanningPaired =>
-      'Scanning for paired Bluetooth OBD adapters...';
+  String get statusScanningPaired => 'Scanning for paired Bluetooth OBD adapters...';
 
   @override
   String statusFoundAdapter(String p0) {
@@ -1659,8 +1591,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusDiscovering =>
-      'Discovering nearby Bluetooth OBD adapters...';
+  String get statusDiscovering => 'Discovering nearby Bluetooth OBD adapters...';
 
   @override
   String statusFoundNearby(String p0) {
@@ -1668,8 +1599,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusNoBtAdapter =>
-      'No Bluetooth OBD adapter detected. Check adapter power or try BLE/USB/Wi-Fi.';
+  String get statusNoBtAdapter => 'No Bluetooth OBD adapter detected. Check adapter power or try BLE/USB/Wi-Fi.';
 
   @override
   String statusBtError(String p0) {
@@ -1677,12 +1607,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusInitProtocol =>
-      'Initializing adapter & detecting vehicle protocol... Older cars (K-line) can take up to 40 seconds. Keep the key ON.';
+  String get statusInitProtocol => 'Initializing adapter & detecting vehicle protocol... Older cars (K-line) can take up to 40 seconds. Keep the key ON.';
 
   @override
-  String get statusConnectedDetecting =>
-      'Connected to ECU | Detecting vehicle & supported PIDs...';
+  String get statusConnectedDetecting => 'Connected to ECU | Detecting vehicle & supported PIDs...';
 
   @override
   String statusConnectedDetected(String p0, String p1) {
@@ -1705,16 +1633,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get statusRetrying =>
-      'Retrying vehicle ECU handshake (Turn Key to ON)...';
+  String get statusRetrying => 'Retrying vehicle ECU handshake (Turn Key to ON)...';
 
   @override
-  String get statusEcuNotResponding =>
-      'ECU not responding. Make sure ignition key is switched to ON/RUN.';
+  String get statusEcuNotResponding => 'ECU not responding. Make sure ignition key is switched to ON/RUN.';
 
   @override
-  String get statusReadingVin =>
-      'Reading VIN, auto-identifying car, and scanning trouble codes...';
+  String get statusReadingVin => 'Reading VIN, auto-identifying car, and scanning trouble codes...';
 
   @override
   String get statusQuickScanDone => 'Quick scan completed successfully';
@@ -1809,19 +1734,16 @@ class AppLocalizationsEn extends AppLocalizations {
   String get clearWarningTitle => 'Warning: Clearing Fault Codes';
 
   @override
-  String get clearWarningBody =>
-      'You are about to erase all stored Diagnostic Trouble Codes (DTCs), freeze frame data, and reset readiness monitors. This action cannot be undone. The Check Engine Light will turn off, but the mechanical fault may still exist and the light may return after a drive cycle.';
+  String get clearWarningBody => 'You are about to erase all stored Diagnostic Trouble Codes (DTCs), freeze frame data, and reset readiness monitors. This action cannot be undone. The Check Engine Light will turn off, but the mechanical fault may still exist and the light may return after a drive cycle.';
 
   @override
   String get mandatoryPreconditions => 'Mandatory Safety Pre-Conditions:';
 
   @override
-  String get confirmEngineOff =>
-      'I confirm vehicle engine is completely OFF (RPM = 0)';
+  String get confirmEngineOff => 'I confirm vehicle engine is completely OFF (RPM = 0)';
 
   @override
-  String get confirmIgnitionOn =>
-      'I confirm ignition is ON with instrument cluster illuminated (Key ON / Ignition RUN)';
+  String get confirmIgnitionOn => 'I confirm ignition is ON with instrument cluster illuminated (Key ON / Ignition RUN)';
 
   @override
   String get confirmClear => 'Confirm & Clear All Codes';
@@ -1907,8 +1829,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get frSavedLogs => 'Saved Flight Logs (Road Tests):';
 
   @override
-  String get frNoLogs =>
-      'No flight logs recorded yet.\nTap \'Start New Flight Recording\' during a road test to capture telemetry.';
+  String get frNoLogs => 'No flight logs recorded yet.\nTap \'Start New Flight Recording\' during a road test to capture telemetry.';
 
   @override
   String frFramesEntry(String date, int count) {
@@ -1983,8 +1904,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get topoClearedFail => 'Failed to clear some modules.';
 
   @override
-  String get topoOpenGraph =>
-      'Open Interactive Multi-Trunk Bus Graph (CAN/LIN)';
+  String get topoOpenGraph => 'Open Interactive Multi-Trunk Bus Graph (CAN/LIN)';
 
   @override
   String get topoSubsystems => 'Detected Vehicle Subsystems:';
@@ -2025,8 +1945,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get topoNoMode01 =>
-      'This module does not report standard Mode 01 PIDs (UDS only or no data).';
+  String get topoNoMode01 => 'This module does not report standard Mode 01 PIDs (UDS only or no data).';
 
   @override
   String get o2Title => 'Dual O2 & Catalytic Health';
@@ -2064,8 +1983,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get o2DownstreamShort => 'B1S2 (Downstream)';
 
   @override
-  String get o2TapPlay =>
-      'Tap Play button above to start live O2 sensor telemetry';
+  String get o2TapPlay => 'Tap Play button above to start live O2 sensor telemetry';
 
   @override
   String get o2Assessment => 'Diagnostic Assessment:';
@@ -2080,8 +1998,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get o2DiagInsufficient => 'Collecting oxygen sensor telemetry data...';
 
   @override
-  String get o2RecInsufficient =>
-      'Allow engine to idle or cruise steadily for 15 seconds to accumulate sensor waveforms.';
+  String get o2RecInsufficient => 'Allow engine to idle or cruise steadily for 15 seconds to accumulate sensor waveforms.';
 
   @override
   String get o2StatusExcellent => 'Excellent / High Efficiency (OEM Benchmark)';
@@ -2092,8 +2009,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get o2RecExcellent =>
-      'No service required. Emissions system is operating within optimum Euro 4/5/6 compliance limits.';
+  String get o2RecExcellent => 'No service required. Emissions system is operating within optimum Euro 4/5/6 compliance limits.';
 
   @override
   String get o2StatusAging => 'Aging Catalytic Converter (Moderate Efficiency)';
@@ -2104,12 +2020,10 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get o2RecAging =>
-      'Inspect for minor exhaust manifold gasket leaks or unburnt fuel from rich misfires. Add high-grade catalytic converter cleaner additive.';
+  String get o2RecAging => 'Inspect for minor exhaust manifold gasket leaks or unburnt fuel from rich misfires. Add high-grade catalytic converter cleaner additive.';
 
   @override
-  String get o2StatusFailing =>
-      'Severely Degraded / Catalytic Failure (P0420 Precursor)';
+  String get o2StatusFailing => 'Severely Degraded / Catalytic Failure (P0420 Precursor)';
 
   @override
   String o2DiagFailing(String ratio) {
@@ -2117,8 +2031,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get o2RecFailing =>
-      'Catalytic converter core is melted, hollowed, or poisoned by leaded/contaminated fuel. Replacement of the converter or cleaning core is required.';
+  String get o2RecFailing => 'Catalytic converter core is melted, hollowed, or poisoned by leaded/contaminated fuel. Replacement of the converter or cleaning core is required.';
 
   @override
   String get dynoTitle => '0-100 km/h & Dyno HP Meter';
@@ -2204,12 +2117,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lanServerStopped => 'Local LAN Server Stopped';
 
   @override
-  String get lanActiveDesc =>
-      'Any desktop, laptop, or smartphone on workshop Wi-Fi can open the URL below';
+  String get lanActiveDesc => 'Any desktop, laptop, or smartphone on workshop Wi-Fi can open the URL below';
 
   @override
-  String get lanStoppedDesc =>
-      'Tap the button below to start broadcasting live diagnostics and job cards over local Wi-Fi';
+  String get lanStoppedDesc => 'Tap the button below to start broadcasting live diagnostics and job cards over local Wi-Fi';
 
   @override
   String get lanCopyUrl => 'Copy URL';
@@ -2224,22 +2135,19 @@ class AppLocalizationsEn extends AppLocalizations {
   String get lanStart => 'Start Workshop Server (Port 8080)';
 
   @override
-  String get lanStartFail =>
-      'Unable to start server. Ensure device is connected to Wi-Fi / Hotspot.';
+  String get lanStartFail => 'Unable to start server. Ensure device is connected to Wi-Fi / Hotspot.';
 
   @override
   String get lanHowTitle => 'How Does Offline LAN Hub Work?';
 
   @override
-  String get lanHowSteps =>
-      '1. Ensure the diagnostic tablet and reception/accounting PC are connected to the same workshop Wi-Fi router or phone Hotspot.\n2. No external internet or cellular data is required; data communicates entirely offline across local subnet.\n3. Open Google Chrome on the reception PC and enter the URL shown above.\n4. A real-time dashboard appears displaying live telemetry, trouble codes, and printable PDF inspection job cards for standard A4 printers.';
+  String get lanHowSteps => '1. Ensure the diagnostic tablet and reception/accounting PC are connected to the same workshop Wi-Fi router or phone Hotspot.\n2. No external internet or cellular data is required; data communicates entirely offline across local subnet.\n3. Open Google Chrome on the reception PC and enter the URL shown above.\n4. A real-time dashboard appears displaying live telemetry, trouble codes, and printable PDF inspection job cards for standard A4 printers.';
 
   @override
   String get lanSyncTitle => 'Sync Inspection Job Cards with Master PC';
 
   @override
-  String get lanSyncDesc =>
-      'If using this tablet under the vehicle or in the service bay, push saved inspection job cards directly to the main reception PC with one tap.';
+  String get lanSyncDesc => 'If using this tablet under the vehicle or in the service bay, push saved inspection job cards directly to the main reception PC with one tap.';
 
   @override
   String get lanMasterIp => 'Master PC IP Address';
@@ -2253,8 +2161,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get lanInvalidIp =>
-      'Please enter a valid IP address for the Master PC';
+  String get lanInvalidIp => 'Please enter a valid IP address for the Master PC';
 
   @override
   String lanSyncResultOk(int success) {
@@ -2276,12 +2183,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get benchTapToStart => 'Tap the button below to start benchmark';
 
   @override
-  String get benchRunningDesc =>
-      'Transmitting diagnostic commands and profiling round-trip latency...';
+  String get benchRunningDesc => 'Transmitting diagnostic commands and profiling round-trip latency...';
 
   @override
-  String get benchIdleDesc =>
-      'Tests PIC18F25K80 chip authenticity, UART baud buffer, and bus packet throughput';
+  String get benchIdleDesc => 'Tests PIC18F25K80 chip authenticity, UART baud buffer, and bus packet throughput';
 
   @override
   String get benchAvg => 'Avg';
@@ -2317,8 +2222,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get benchStart => 'Start Benchmark (10 Diagnostic Pings)';
 
   @override
-  String get benchNeedConnection =>
-      'Please connect to a physical OBD adapter (Bluetooth Classic, BLE, Wi-Fi, or USB OTG) to run benchmark.';
+  String get benchNeedConnection => 'Please connect to a physical OBD adapter (Bluetooth Classic, BLE, Wi-Fi, or USB OTG) to run benchmark.';
 
   @override
   String get benchLogTitle => 'Benchmark Serial Log:';
@@ -2349,16 +2253,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get benchResultExcellent =>
-      'High-Quality PIC18F25K80 Chip (Fast & Authentic) ✅';
+  String get benchResultExcellent => 'High-Quality PIC18F25K80 Chip (Fast & Authentic) ✅';
 
   @override
-  String get benchResultStandard =>
-      'Standard Diagnostic Adapter (Good for daily use) 👍';
+  String get benchResultStandard => 'Standard Diagnostic Adapter (Good for daily use) 👍';
 
   @override
-  String get benchResultClone =>
-      'Budget Clone Adapter (Clone v2.1 - Slow Response) ⚠️';
+  String get benchResultClone => 'Budget Clone Adapter (Clone v2.1 - Slow Response) ⚠️';
 
   @override
   String benchLogError(String e) {
@@ -2374,8 +2275,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get encTitle => 'DTC Encyclopedia';
 
   @override
-  String get encSearchHint =>
-      'Search DTC code or keyword (e.g., P0300, Misfire)...';
+  String get encSearchHint => 'Search DTC code or keyword (e.g., P0300, Misfire)...';
 
   @override
   String get encCatAll => 'All';
@@ -2404,8 +2304,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get encPresets => 'Egyptian Automotive Presets';
 
   @override
-  String get encEmpty =>
-      'No matching trouble codes found.\nTry searching with a code like \'P0171\' or \'misfire\'.';
+  String get encEmpty => 'No matching trouble codes found.\nTry searching with a code like \'P0171\' or \'misfire\'.';
 
   @override
   String get sevNormal => 'Normal';
@@ -2438,8 +2337,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get sfTitle => 'Diagzone Special Functions';
 
   @override
-  String get sfSearchHint =>
-      'Search service reset (e.g. Oil, EPB, SAS, BMS, Throttle)...';
+  String get sfSearchHint => 'Search service reset (e.g. Oil, EPB, SAS, BMS, Throttle)...';
 
   @override
   String sfTargetEcu(String ecu) {
@@ -2461,8 +2359,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get sfRejected =>
-      'OBD automated reset command rejected by ECU. Use manual procedure below.';
+  String get sfRejected => 'OBD automated reset command rejected by ECU. Use manual procedure below.';
 
   @override
   String get sfCatBodyBcm => 'Body & BCM';
@@ -2580,15 +2477,13 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get codWriteFailed =>
-      'Failed to write coding to ECU. Check ignition state.';
+  String get codWriteFailed => 'Failed to write coding to ECU. Check ignition state.';
 
   @override
   String get codRestoreTitle => 'Restore Factory Coding?';
 
   @override
-  String get codRestoreBody =>
-      'This will revert all modified features back to the initial backup snapshot recorded when this session started.';
+  String get codRestoreBody => 'This will revert all modified features back to the initial backup snapshot recorded when this session started.';
 
   @override
   String get codCancel => 'Cancel';
@@ -2612,8 +2507,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get daTabBattery => 'Battery & Alternator';
 
   @override
-  String get daMethod =>
-      'Diagnostic Method: Record Fuel Trims (STFT + LTFT) at idle, then hold engine at 2500 RPM under load. Observe how trim values change to instantly distinguish between vacuum leaks and fuel pump starvation.';
+  String get daMethod => 'Diagnostic Method: Record Fuel Trims (STFT + LTFT) at idle, then hold engine at 2500 RPM under load. Observe how trim values change to instantly distinguish between vacuum leaks and fuel pump starvation.';
 
   @override
   String get daCaptureIdle => 'Capture Idle Live';
@@ -2714,8 +2608,7 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get copOffline =>
-      'Offline Mode • Connect OBD adapter for live streaming';
+  String get copOffline => 'Offline Mode • Connect OBD adapter for live streaming';
 
   @override
   String get copChange => 'CHANGE';
@@ -2735,8 +2628,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get copNoDataTitle => 'No vehicle data yet';
 
   @override
-  String get copNoDataBody =>
-      'Connect the adapter and read fault codes and live data first. The assistant analyzes real readings only - it will not guess a diagnosis.';
+  String get copNoDataBody => 'Connect the adapter and read fault codes and live data first. The assistant analyzes real readings only - it will not guess a diagnosis.';
 
   @override
   String copRoadmap(int count) {

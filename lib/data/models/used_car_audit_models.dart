@@ -1,5 +1,8 @@
 import 'dart:math';
 
+double? _finiteOrNull(double v) => v.isFinite ? v : null;
+double _doubleOrNaN(dynamic v) => v == null ? double.nan : (v as num).toDouble();
+
 /// Odometer Mileage Cross-Verification Model
 class OdometerCrossCheckResult {
   final int ecmMileageKm;
@@ -21,6 +24,35 @@ class OdometerCrossCheckResult {
     required this.verdictEn,
     required this.verdictAr,
   });
+
+  bool get isVerified =>
+      [ecmMileageKm, tcmMileageKm, absRevolutionsEquivalentKm, clusterMileageKm]
+          .where((v) => v > 0)
+          .length >=
+      2;
+
+  Map<String, dynamic> toJson() => {
+        'ecmMileageKm': ecmMileageKm,
+        'tcmMileageKm': tcmMileageKm,
+        'absRevolutionsEquivalentKm': absRevolutionsEquivalentKm,
+        'clusterMileageKm': clusterMileageKm,
+        'maxDeltaKm': maxDeltaKm,
+        'isRollbackSuspected': isRollbackSuspected,
+        'verdictEn': verdictEn,
+        'verdictAr': verdictAr,
+      };
+
+  factory OdometerCrossCheckResult.fromJson(Map<String, dynamic> j) =>
+      OdometerCrossCheckResult(
+        ecmMileageKm: (j['ecmMileageKm'] ?? 0) as int,
+        tcmMileageKm: (j['tcmMileageKm'] ?? 0) as int,
+        absRevolutionsEquivalentKm: (j['absRevolutionsEquivalentKm'] ?? 0) as int,
+        clusterMileageKm: (j['clusterMileageKm'] ?? 0) as int,
+        maxDeltaKm: (j['maxDeltaKm'] ?? 0) as int,
+        isRollbackSuspected: (j['isRollbackSuspected'] ?? false) as bool,
+        verdictEn: (j['verdictEn'] ?? '') as String,
+        verdictAr: (j['verdictAr'] ?? '') as String,
+      );
 
   static OdometerCrossCheckResult evaluate({
     required int ecm,
@@ -89,6 +121,29 @@ class CodeClearingFraudAudit {
     required this.explanationAr,
   });
 
+  Map<String, dynamic> toJson() => {
+        'distanceSinceDtcClearedKm': distanceSinceDtcClearedKm,
+        'warmUpCyclesSinceDtcCleared': warmUpCyclesSinceDtcCleared,
+        'engineRunTimeMinutes': engineRunTimeMinutes,
+        'isRecentlyCleared': isRecentlyCleared,
+        'riskRatingEn': riskRatingEn,
+        'riskRatingAr': riskRatingAr,
+        'explanationEn': explanationEn,
+        'explanationAr': explanationAr,
+      };
+
+  factory CodeClearingFraudAudit.fromJson(Map<String, dynamic> j) =>
+      CodeClearingFraudAudit(
+        distanceSinceDtcClearedKm: (j['distanceSinceDtcClearedKm'] ?? 0) as int,
+        warmUpCyclesSinceDtcCleared: (j['warmUpCyclesSinceDtcCleared'] ?? 0) as int,
+        engineRunTimeMinutes: (j['engineRunTimeMinutes'] ?? 0) as int,
+        isRecentlyCleared: (j['isRecentlyCleared'] ?? false) as bool,
+        riskRatingEn: (j['riskRatingEn'] ?? '') as String,
+        riskRatingAr: (j['riskRatingAr'] ?? '') as String,
+        explanationEn: (j['explanationEn'] ?? '') as String,
+        explanationAr: (j['explanationAr'] ?? '') as String,
+      );
+
   static CodeClearingFraudAudit evaluate({
     required int distanceKm,
     required int warmUps,
@@ -154,6 +209,31 @@ class VinIntegrityAudit {
     required this.mismatchedModules,
   });
 
+  bool get hasValidRegisteredVin =>
+      registeredVin.trim().length >= 5 &&
+      registeredVin.trim().toUpperCase() != 'N/A';
+
+  Map<String, dynamic> toJson() => {
+        'registeredVin': registeredVin,
+        'ecmVin': ecmVin,
+        'bcmVin': bcmVin,
+        'srsVin': srsVin,
+        'tcmVin': tcmVin,
+        'isVinMatched': isVinMatched,
+        'mismatchedModules': mismatchedModules,
+      };
+
+  factory VinIntegrityAudit.fromJson(Map<String, dynamic> j) =>
+      VinIntegrityAudit(
+        registeredVin: (j['registeredVin'] ?? 'N/A') as String,
+        ecmVin: (j['ecmVin'] ?? 'N/A') as String,
+        bcmVin: (j['bcmVin'] ?? 'N/A') as String,
+        srsVin: (j['srsVin'] ?? 'N/A') as String,
+        tcmVin: (j['tcmVin'] ?? 'N/A') as String,
+        isVinMatched: (j['isVinMatched'] ?? false) as bool,
+        mismatchedModules: List<String>.from((j['mismatchedModules'] ?? const []) as List),
+      );
+
   static VinIntegrityAudit evaluate({
     required String targetVin,
     required String ecm,
@@ -161,11 +241,15 @@ class VinIntegrityAudit {
     required String srs,
     required String tcm,
   }) {
+    final normalizedTarget = targetVin.trim().toUpperCase();
+    final hasValidTarget = normalizedTarget.length >= 5 && normalizedTarget != 'N/A';
     final List<String> mismatches = [];
-    if (ecm != targetVin && ecm != "N/A") mismatches.add("ECM (Engine)");
-    if (bcm != targetVin && bcm != "N/A") mismatches.add("BCM (Body)");
-    if (srs != targetVin && srs != "N/A") mismatches.add("SRS (Airbag)");
-    if (tcm != targetVin && tcm != "N/A") mismatches.add("TCM (Transmission)");
+    if (hasValidTarget) {
+      if (ecm != targetVin && ecm != "N/A") mismatches.add("ECM (Engine)");
+      if (bcm != targetVin && bcm != "N/A") mismatches.add("BCM (Body)");
+      if (srs != targetVin && srs != "N/A") mismatches.add("SRS (Airbag)");
+      if (tcm != targetVin && tcm != "N/A") mismatches.add("TCM (Transmission)");
+    }
 
     return VinIntegrityAudit(
       registeredVin: targetVin,
@@ -173,7 +257,7 @@ class VinIntegrityAudit {
       bcmVin: bcm,
       srsVin: srs,
       tcmVin: tcm,
-      isVinMatched: mismatches.isEmpty,
+      isVinMatched: hasValidTarget && mismatches.isEmpty,
       mismatchedModules: mismatches,
     );
   }
@@ -194,6 +278,22 @@ class SrsCrashRecord {
     this.sideCurtainImpactRecorded = false,
     this.rolloverRecorded = false,
   });
+
+  Map<String, dynamic> toJson() => {
+        'hasCrashData': hasCrashData,
+        'squibDeploymentCount': squibDeploymentCount,
+        'frontalImpactRecorded': frontalImpactRecorded,
+        'sideCurtainImpactRecorded': sideCurtainImpactRecorded,
+        'rolloverRecorded': rolloverRecorded,
+      };
+
+  factory SrsCrashRecord.fromJson(Map<String, dynamic> j) => SrsCrashRecord(
+        hasCrashData: (j['hasCrashData'] ?? false) as bool,
+        squibDeploymentCount: (j['squibDeploymentCount'] ?? 0) as int,
+        frontalImpactRecorded: (j['frontalImpactRecorded'] ?? false) as bool,
+        sideCurtainImpactRecorded: (j['sideCurtainImpactRecorded'] ?? false) as bool,
+        rolloverRecorded: (j['rolloverRecorded'] ?? false) as bool,
+      );
 }
 
 /// Drivetrain & Mechanical Health Assessment Model
@@ -219,6 +319,31 @@ class DrivetrainMechanicalHealthReport {
     required this.healthSummaryEn,
     required this.healthSummaryAr,
   });
+
+  Map<String, dynamic> toJson() => {
+        'relativeCompressionBalancePercent': _finiteOrNull(relativeCompressionBalancePercent),
+        'shortTermFuelTrimPercent': _finiteOrNull(shortTermFuelTrimPercent),
+        'longTermFuelTrimPercent': _finiteOrNull(longTermFuelTrimPercent),
+        'catalyticO2DownstreamVoltage': _finiteOrNull(catalyticO2DownstreamVoltage),
+        'transmissionFluidTempC': _finiteOrNull(transmissionFluidTempC),
+        'hasMisfireDetected': hasMisfireDetected,
+        'totalMisfireCount': totalMisfireCount,
+        'healthSummaryEn': healthSummaryEn,
+        'healthSummaryAr': healthSummaryAr,
+      };
+
+  factory DrivetrainMechanicalHealthReport.fromJson(Map<String, dynamic> j) =>
+      DrivetrainMechanicalHealthReport(
+        relativeCompressionBalancePercent: _doubleOrNaN(j['relativeCompressionBalancePercent']),
+        shortTermFuelTrimPercent: _doubleOrNaN(j['shortTermFuelTrimPercent']),
+        longTermFuelTrimPercent: _doubleOrNaN(j['longTermFuelTrimPercent']),
+        catalyticO2DownstreamVoltage: _doubleOrNaN(j['catalyticO2DownstreamVoltage']),
+        transmissionFluidTempC: _doubleOrNaN(j['transmissionFluidTempC']),
+        hasMisfireDetected: (j['hasMisfireDetected'] ?? false) as bool,
+        totalMisfireCount: (j['totalMisfireCount'] ?? 0) as int,
+        healthSummaryEn: (j['healthSummaryEn'] ?? '') as String,
+        healthSummaryAr: (j['healthSummaryAr'] ?? '') as String,
+      );
 
   static DrivetrainMechanicalHealthReport generateDefault({bool hasDefect = false}) {
     if (hasDefect) {
@@ -268,6 +393,26 @@ class DefectRepairItem {
     required this.descriptionEn,
     required this.descriptionAr,
   });
+
+  Map<String, dynamic> toJson() => {
+        'componentNameEn': componentNameEn,
+        'componentNameAr': componentNameAr,
+        'severity': severity,
+        'estimatedCostEgp': estimatedCostEgp,
+        'estimatedCostUsd': estimatedCostUsd,
+        'descriptionEn': descriptionEn,
+        'descriptionAr': descriptionAr,
+      };
+
+  factory DefectRepairItem.fromJson(Map<String, dynamic> j) => DefectRepairItem(
+        componentNameEn: (j['componentNameEn'] ?? '') as String,
+        componentNameAr: (j['componentNameAr'] ?? '') as String,
+        severity: (j['severity'] ?? 'MAINTENANCE') as String,
+        estimatedCostEgp: ((j['estimatedCostEgp'] ?? 0) as num).toDouble(),
+        estimatedCostUsd: ((j['estimatedCostUsd'] ?? 0) as num).toDouble(),
+        descriptionEn: (j['descriptionEn'] ?? '') as String,
+        descriptionAr: (j['descriptionAr'] ?? '') as String,
+      );
 }
 
 /// Commercial Defect Valuation & Workshop Repair Estimate Report
@@ -290,6 +435,28 @@ class DefectRepairEstimateReport {
 
   double get totalEstimatedCostUsd => totalEstimatedRepairCostUsd;
   double get totalEstimatedCostEgp => totalEstimatedRepairCostEgp;
+
+  Map<String, dynamic> toJson() => {
+        'defectItems': defectItems.map((e) => e.toJson()).toList(),
+        'totalEstimatedRepairCostEgp': totalEstimatedRepairCostEgp,
+        'totalEstimatedRepairCostUsd': totalEstimatedRepairCostUsd,
+        'recommendedBuyerNegotiationDeductionEgp': recommendedBuyerNegotiationDeductionEgp,
+        'financialVerdictEn': financialVerdictEn,
+        'financialVerdictAr': financialVerdictAr,
+      };
+
+  factory DefectRepairEstimateReport.fromJson(Map<String, dynamic> j) =>
+      DefectRepairEstimateReport(
+        defectItems: ((j['defectItems'] ?? const []) as List)
+            .map((e) => DefectRepairItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+        totalEstimatedRepairCostEgp: ((j['totalEstimatedRepairCostEgp'] ?? 0) as num).toDouble(),
+        totalEstimatedRepairCostUsd: ((j['totalEstimatedRepairCostUsd'] ?? 0) as num).toDouble(),
+        recommendedBuyerNegotiationDeductionEgp:
+            ((j['recommendedBuyerNegotiationDeductionEgp'] ?? 0) as num).toDouble(),
+        financialVerdictEn: (j['financialVerdictEn'] ?? '') as String,
+        financialVerdictAr: (j['financialVerdictAr'] ?? '') as String,
+      );
 
   static DefectRepairEstimateReport generateDefault({bool hasDefects = false}) {
     if (hasDefects) {
@@ -388,6 +555,23 @@ class BodyPaintThicknessAudit {
         hasStructuralDamageSuspected = false,
         verdictEn = "OEM FACTORY PAINT: All panels within 80-140 um tolerance. Zero body filler or structural repair detected.",
         verdictAr = "دهان فابريكا أصلي: كافة أجزاء الهيكل ضمن المدى الطبيعي 80-140 ميكرون بدون معجون أو لحام بالشاسيه.";
+
+  Map<String, dynamic> toJson() => {
+        'panelMicrons': panelMicrons,
+        'hasBondoDetected': hasBondoDetected,
+        'hasStructuralDamageSuspected': hasStructuralDamageSuspected,
+        'verdictEn': verdictEn,
+        'verdictAr': verdictAr,
+      };
+
+  factory BodyPaintThicknessAudit.fromJson(Map<String, dynamic> j) =>
+      BodyPaintThicknessAudit(
+        panelMicrons: Map<String, int>.from((j['panelMicrons'] ?? const {}) as Map),
+        hasBondoDetected: (j['hasBondoDetected'] ?? false) as bool,
+        hasStructuralDamageSuspected: (j['hasStructuralDamageSuspected'] ?? false) as bool,
+        verdictEn: (j['verdictEn'] ?? '') as String,
+        verdictAr: (j['verdictAr'] ?? '') as String,
+      );
 }
 
 /// Flood & Water Immersion Damage Audit
@@ -419,6 +603,23 @@ class FloodImmersionAudit {
         hasMoistureFaultDetected = false,
         verdictEn = "CLEAN: Zero flood immersion or lower harness corrosion detected. CAN termination resistance 60.2 Ohms (Nominal).",
         verdictAr = "سليم: لا توجد أي آثار غرق أو تمليح بالضفيرة السفلية. مقاومة خط الـ CAN سليمة (60.2 أوم).";
+
+  Map<String, dynamic> toJson() => {
+        'floodRiskPercent': floodRiskPercent,
+        'canBusTerminationOhms': _finiteOrNull(canBusTerminationOhms),
+        'hasMoistureFaultDetected': hasMoistureFaultDetected,
+        'verdictEn': verdictEn,
+        'verdictAr': verdictAr,
+      };
+
+  factory FloodImmersionAudit.fromJson(Map<String, dynamic> j) =>
+      FloodImmersionAudit(
+        floodRiskPercent: (j['floodRiskPercent'] ?? 0) as int,
+        canBusTerminationOhms: _doubleOrNaN(j['canBusTerminationOhms']),
+        hasMoistureFaultDetected: (j['hasMoistureFaultDetected'] ?? false) as bool,
+        verdictEn: (j['verdictEn'] ?? '') as String,
+        verdictAr: (j['verdictAr'] ?? '') as String,
+      );
 }
 
 /// 12V Battery Cranking Voltage Drop & Alternator Health Audit
@@ -449,6 +650,27 @@ class BatteryCrankingHealthAudit {
         isWeakBattery = false,
         verdictEn = "EXCELLENT: Starter cranking voltage dip held at 10.4V (>9.6V). Alternator charging optimal at 14.2V.",
         verdictAr = "ممتاز: كفاءة البطارية ممتازة مع هبوط 10.4 فولت عند المارش وشحن دينامو مثالي 14.2 فولت.";
+
+  Map<String, dynamic> toJson() => {
+        'restVoltage': _finiteOrNull(restVoltage),
+        'crankingDipVoltage': _finiteOrNull(crankingDipVoltage),
+        'chargingAlternatorVoltage': _finiteOrNull(chargingAlternatorVoltage),
+        'rippleMilliVolts': rippleMilliVolts,
+        'isWeakBattery': isWeakBattery,
+        'verdictEn': verdictEn,
+        'verdictAr': verdictAr,
+      };
+
+  factory BatteryCrankingHealthAudit.fromJson(Map<String, dynamic> j) =>
+      BatteryCrankingHealthAudit(
+        restVoltage: _doubleOrNaN(j['restVoltage']),
+        crankingDipVoltage: _doubleOrNaN(j['crankingDipVoltage']),
+        chargingAlternatorVoltage: _doubleOrNaN(j['chargingAlternatorVoltage']),
+        rippleMilliVolts: (j['rippleMilliVolts'] ?? -1) as int,
+        isWeakBattery: (j['isWeakBattery'] ?? false) as bool,
+        verdictEn: (j['verdictEn'] ?? '') as String,
+        verdictAr: (j['verdictAr'] ?? '') as String,
+      );
 
   /// Only the resting voltage is a real reading here. Cranking dip, alternator output and ripple
   /// need a live capture during cranking / running and are NOT measured: they are NaN
@@ -515,6 +737,29 @@ class ManualCheckItem {
       severity: severity,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'titleEn': titleEn,
+        'titleAr': titleAr,
+        'categoryId': categoryId,
+        'status': status.index,
+        'technicianNote': technicianNote,
+        'severity': severity,
+      };
+
+  factory ManualCheckItem.fromJson(Map<String, dynamic> j) {
+    final s = (j['status'] ?? 0) as int;
+    return ManualCheckItem(
+      id: (j['id'] ?? '') as String,
+      titleEn: (j['titleEn'] ?? '') as String,
+      titleAr: (j['titleAr'] ?? '') as String,
+      categoryId: (j['categoryId'] ?? '') as String,
+      status: ManualCheckItemStatus.values[s.clamp(0, ManualCheckItemStatus.values.length - 1)],
+      technicianNote: j['technicianNote'] as String?,
+      severity: (j['severity'] ?? 'MECHANICAL') as String,
+    );
+  }
 }
 
 /// A Category grouping related manual inspection items
@@ -539,6 +784,23 @@ class ManualInspectionCategory {
       items: items ?? this.items,
     );
   }
+
+  Map<String, dynamic> toJson() => {
+        'id': id,
+        'titleEn': titleEn,
+        'titleAr': titleAr,
+        'items': items.map((e) => e.toJson()).toList(),
+      };
+
+  factory ManualInspectionCategory.fromJson(Map<String, dynamic> j) =>
+      ManualInspectionCategory(
+        id: (j['id'] ?? '') as String,
+        titleEn: (j['titleEn'] ?? '') as String,
+        titleAr: (j['titleAr'] ?? '') as String,
+        items: ((j['items'] ?? const []) as List)
+            .map((e) => ManualCheckItem.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
 }
 
 /// Complete Manual Non-Electrical Workshop Inspection Report
@@ -546,6 +808,17 @@ class ManualInspectionReport {
   final List<ManualInspectionCategory> categories;
 
   const ManualInspectionReport({required this.categories});
+
+  Map<String, dynamic> toJson() => {
+        'categories': categories.map((e) => e.toJson()).toList(),
+      };
+
+  factory ManualInspectionReport.fromJson(Map<String, dynamic> j) =>
+      ManualInspectionReport(
+        categories: ((j['categories'] ?? const []) as List)
+            .map((e) => ManualInspectionCategory.fromJson(Map<String, dynamic>.from(e as Map)))
+            .toList(),
+      );
 
   int get totalItems => categories.fold(0, (sum, cat) => sum + cat.items.length);
 
@@ -839,6 +1112,25 @@ class TitleSalvageCheckAudit {
         reportedAuctionCount = 0,
         verdictEn = "CLEAN TITLE: No salvage, total loss, insurance auction, or bank mortgage lien records found.",
         verdictAr = "شهادة خالية من الحظر والهلاك: لا توجد سجلات حوادث جسيمة، هلاك كلي، مزادات، أو حظر بيع بنكي.";
+
+  Map<String, dynamic> toJson() => {
+        'isCleanTitle': isCleanTitle,
+        'isBankLienActive': isBankLienActive,
+        'isSalvageTotalLoss': isSalvageTotalLoss,
+        'reportedAuctionCount': reportedAuctionCount,
+        'verdictEn': verdictEn,
+        'verdictAr': verdictAr,
+      };
+
+  factory TitleSalvageCheckAudit.fromJson(Map<String, dynamic> j) =>
+      TitleSalvageCheckAudit(
+        isCleanTitle: (j['isCleanTitle'] ?? false) as bool,
+        isBankLienActive: (j['isBankLienActive'] ?? false) as bool,
+        isSalvageTotalLoss: (j['isSalvageTotalLoss'] ?? false) as bool,
+        reportedAuctionCount: (j['reportedAuctionCount'] ?? 0) as int,
+        verdictEn: (j['verdictEn'] ?? '') as String,
+        verdictAr: (j['verdictAr'] ?? '') as String,
+      );
 }
 
 /// 100-Point Pre-Purchase Scorecard Model
@@ -946,6 +1238,96 @@ class PrePurchaseAuditScorecard {
     );
   }
 
+  Map<String, dynamic> toJson() => {
+        'overallScore': overallScore,
+        'powertrainScore': powertrainScore,
+        'chassisAbsScore': chassisAbsScore,
+        'electronicsNetworkScore': electronicsNetworkScore,
+        'safetySrsScore': safetySrsScore,
+        'emissionsCatalystScore': emissionsCatalystScore,
+        'odometerAudit': odometerAudit.toJson(),
+        'codeClearingAudit': codeClearingAudit.toJson(),
+        'vinAudit': vinAudit.toJson(),
+        'srsCrash': srsCrash.toJson(),
+        'paintAudit': paintAudit.toJson(),
+        'floodAudit': floodAudit.toJson(),
+        'batteryCrankingAudit': batteryCrankingAudit.toJson(),
+        'manualChecklist': manualChecklist.toJson(),
+        'titleAudit': titleAudit.toJson(),
+        'drivetrainHealth': drivetrainHealth.toJson(),
+        'repairEstimates': repairEstimates.toJson(),
+        'verificationHash': verificationHash,
+        'timestamp': timestamp.toIso8601String(),
+      };
+
+  factory PrePurchaseAuditScorecard.fromJson(Map<String, dynamic> j) =>
+      PrePurchaseAuditScorecard(
+        overallScore: (j['overallScore'] ?? 0) as int,
+        powertrainScore: (j['powertrainScore'] ?? 0) as int,
+        chassisAbsScore: (j['chassisAbsScore'] ?? 0) as int,
+        electronicsNetworkScore: (j['electronicsNetworkScore'] ?? 0) as int,
+        safetySrsScore: (j['safetySrsScore'] ?? 0) as int,
+        emissionsCatalystScore: (j['emissionsCatalystScore'] ?? 0) as int,
+        odometerAudit: OdometerCrossCheckResult.fromJson(
+          Map<String, dynamic>.from((j['odometerAudit'] ?? const {}) as Map),
+        ),
+        codeClearingAudit: CodeClearingFraudAudit.fromJson(
+          Map<String, dynamic>.from((j['codeClearingAudit'] ?? const {}) as Map),
+        ),
+        vinAudit: VinIntegrityAudit.fromJson(
+          Map<String, dynamic>.from((j['vinAudit'] ?? const {}) as Map),
+        ),
+        srsCrash: SrsCrashRecord.fromJson(
+          Map<String, dynamic>.from((j['srsCrash'] ?? const {}) as Map),
+        ),
+        paintAudit: j['paintAudit'] != null
+            ? BodyPaintThicknessAudit.fromJson(Map<String, dynamic>.from(j['paintAudit'] as Map))
+            : const BodyPaintThicknessAudit.notAssessed(),
+        floodAudit: j['floodAudit'] != null
+            ? FloodImmersionAudit.fromJson(Map<String, dynamic>.from(j['floodAudit'] as Map))
+            : const FloodImmersionAudit.notAssessed(),
+        batteryCrankingAudit: j['batteryCrankingAudit'] != null
+            ? BatteryCrankingHealthAudit.fromJson(
+                Map<String, dynamic>.from(j['batteryCrankingAudit'] as Map),
+              )
+            : BatteryCrankingHealthAudit.fromLiveTelemetry(0),
+        manualChecklist: j['manualChecklist'] != null
+            ? ManualInspectionReport.fromJson(
+                Map<String, dynamic>.from(j['manualChecklist'] as Map),
+              )
+            : ManualInspectionReport.defaultWorkshopChecklist(),
+        titleAudit: j['titleAudit'] != null
+            ? TitleSalvageCheckAudit.fromJson(Map<String, dynamic>.from(j['titleAudit'] as Map))
+            : const TitleSalvageCheckAudit.notAssessed(),
+        drivetrainHealth: j['drivetrainHealth'] != null
+            ? DrivetrainMechanicalHealthReport.fromJson(
+                Map<String, dynamic>.from(j['drivetrainHealth'] as Map),
+              )
+            : DrivetrainMechanicalHealthReport.fromJson(const {}),
+        repairEstimates: j['repairEstimates'] != null
+            ? DefectRepairEstimateReport.fromJson(
+                Map<String, dynamic>.from(j['repairEstimates'] as Map),
+              )
+            : const DefectRepairEstimateReport(
+                defectItems: [],
+                totalEstimatedRepairCostEgp: 0,
+                totalEstimatedRepairCostUsd: 0,
+                recommendedBuyerNegotiationDeductionEgp: 0,
+                financialVerdictEn: '',
+                financialVerdictAr: '',
+              ),
+        verificationHash: (j['verificationHash'] ?? '') as String,
+        timestamp: j['timestamp'] != null
+            ? DateTime.parse(j['timestamp'] as String)
+            : DateTime.now(),
+      );
+
+  bool get isTelemetryIncomplete =>
+      !odometerAudit.isVerified ||
+      !vinAudit.hasValidRegisteredVin ||
+      drivetrainHealth.shortTermFuelTrimPercent.isNaN ||
+      drivetrainHealth.longTermFuelTrimPercent.isNaN;
+
   String get gradeClassificationEn {
     if (overallScore >= 90) return "GRADE A - Clean / Excellent Condition";
     if (overallScore >= 75) return "GRADE B - Good / Minor Wear";
@@ -972,9 +1354,9 @@ class PrePurchaseAuditScorecard {
     required int warmUpsSinceCleared,
     required int engineRunTimeMinutes,
     required int storedDtcCount,
-    required double stft,
-    required double ltft,
-    required double o2Voltage,
+    double? stft,
+    double? ltft,
+    double? o2Voltage,
     double batteryVolts = 12.6,
     int? tcmOdometerKm,
     int? absOdometerKm,
@@ -1016,35 +1398,114 @@ class PrePurchaseAuditScorecard {
       frontalImpactRecorded: hasSrsCrashData,
     );
 
+    final hasStft = stft != null && stft.isFinite;
+    final hasLtft = ltft != null && ltft.isFinite;
+    final hasO2 = o2Voltage != null && o2Voltage.isFinite;
+    final hasAtf = transmissionFluidTempC != null && transmissionFluidTempC.isFinite;
+    final hasDrivetrainLive = hasStft || hasLtft || hasO2 || hasAtf || totalMisfireCount > 0;
+
     final misfiresDetected = hasMisfireDetected ?? (totalMisfireCount > 10);
     final drivetrain = DrivetrainMechanicalHealthReport(
       relativeCompressionBalancePercent: relativeCompressionBalancePercent ?? double.nan,
-      shortTermFuelTrimPercent: stft,
-      longTermFuelTrimPercent: ltft,
-      catalyticO2DownstreamVoltage: o2Voltage,
-      transmissionFluidTempC: transmissionFluidTempC ?? 0.0,
+      shortTermFuelTrimPercent: hasStft ? stft : double.nan,
+      longTermFuelTrimPercent: hasLtft ? ltft : double.nan,
+      catalyticO2DownstreamVoltage: hasO2 ? o2Voltage : double.nan,
+      transmissionFluidTempC: hasAtf ? transmissionFluidTempC : double.nan,
       hasMisfireDetected: misfiresDetected,
       totalMisfireCount: totalMisfireCount,
       healthSummaryEn: misfiresDetected
           ? "Live OBD scan detected $totalMisfireCount misfire events."
-          : "Live powertrain telemetry acquired via OBD.",
+          : (hasDrivetrainLive
+              ? "Live powertrain telemetry acquired via OBD."
+              : "Limited powertrain telemetry: fuel trims and O2 voltage were not reported by this ECU."),
       healthSummaryAr: misfiresDetected
           ? "تم رصد $totalMisfireCount تفويت إشعال في المحرك عبر الفحص الحي."
-          : "تم سحب قراءات المحرك الحية عبر فيشة OBD.",
+          : (hasDrivetrainLive
+              ? "تم سحب قراءات المحرك الحية عبر فيشة OBD."
+              : "بيانات المحرك محدودة: لم يرد الكمبيوتر على قراءات خلط الوقود وحساس الأكسجين."),
     );
 
-    // Calculate dynamic scores based on live values
-    int pts = 100;
-    if (odo.isRollbackSuspected) pts -= 35;
-    if (fraud.isRecentlyCleared) pts -= 25;
-    if (storedDtcCount > 0) pts -= min(storedDtcCount * 8, 30);
-    if (!vin.isVinMatched) pts -= 20;
-    if (hasSrsCrashData) pts -= 20;
-    if (misfiresDetected) pts -= 10;
-    pts = pts.clamp(15, 100);
+    // Weighted category scores matching their UI bar maximums (25 + 20 + 20 + 20 + 15 = 100).
+    // Unverified subsystems cannot earn full points.
+    final bool trimsMeasured = hasStft || hasLtft;
+    int powertrainScore = trimsMeasured ? 25 : 16;
+    powertrainScore -= min(storedDtcCount * 5, 15);
+    if (misfiresDetected) powertrainScore -= 8;
+    if ((hasStft && stft.abs() > 10.0) || (hasLtft && ltft.abs() > 12.0)) {
+      powertrainScore -= 5;
+    }
+    powertrainScore = powertrainScore.clamp(0, 25);
 
-    final isDamaged = pts < 75;
-    final estimates = const DefectRepairEstimateReport(defectItems: [], totalEstimatedRepairCostEgp: 0, totalEstimatedRepairCostUsd: 0, recommendedBuyerNegotiationDeductionEgp: 0, financialVerdictEn: 'No repair estimate: costs are not measured by the app. Enter from a real quote.', financialVerdictAr: 'لا يوجد تقدير: التكاليف لا يقيسها التطبيق. أدخلها من عرض سعر فعلي.');
+    int chassisAbsScore;
+    if (odo.isRollbackSuspected) {
+      chassisAbsScore = 2;
+    } else if (odo.isVerified) {
+      chassisAbsScore = 20;
+    } else {
+      chassisAbsScore = 9; // Odometer/ABS cross-verification unavailable
+    }
+
+    int electronicsNetworkScore;
+    if (!vin.hasValidRegisteredVin) {
+      electronicsNetworkScore = 6;
+    } else if (!vin.isVinMatched) {
+      electronicsNetworkScore = 6;
+    } else {
+      final readableModules = [vin.ecmVin, vin.bcmVin, vin.srsVin, vin.tcmVin]
+          .where((v) => v.trim().length >= 5 && v.trim().toUpperCase() != 'N/A')
+          .length;
+      electronicsNetworkScore = readableModules >= 2 ? 20 : 16;
+    }
+    if (batteryVolts <= 0) {
+      electronicsNetworkScore -= 4;
+    } else if (batteryVolts < 12.0) {
+      electronicsNetworkScore -= 4;
+    }
+    electronicsNetworkScore = electronicsNetworkScore.clamp(0, 20);
+
+    final bool srsModuleQueried = srsVin != null
+        ? (srsVin.trim().length >= 5 && srsVin.trim().toUpperCase() != 'N/A')
+        : vin.hasValidRegisteredVin;
+    int safetySrsScore;
+    if (hasSrsCrashData || srsSquibDeploymentCount > 0) {
+      safetySrsScore = 2;
+    } else if (vin.mismatchedModules.any((m) => m.contains('SRS'))) {
+      safetySrsScore = 5;
+    } else if (srsModuleQueried) {
+      safetySrsScore = 20;
+    } else {
+      safetySrsScore = 13; // SRS module VIN/status not directly read
+    }
+
+    int emissionsCatalystScore;
+    if (fraud.isRecentlyCleared) {
+      emissionsCatalystScore = 4;
+    } else if (!hasO2) {
+      emissionsCatalystScore = 9; // Drive history clean, downstream O2 not sampled
+    } else if (o2Voltage >= 0.45 && o2Voltage <= 0.85) {
+      emissionsCatalystScore = 15;
+    } else {
+      emissionsCatalystScore = 10;
+    }
+
+    int overallScore = powertrainScore +
+        chassisAbsScore +
+        electronicsNetworkScore +
+        safetySrsScore +
+        emissionsCatalystScore;
+    if (odo.isRollbackSuspected || hasSrsCrashData || (vin.hasValidRegisteredVin && !vin.isVinMatched)) {
+      overallScore = min(overallScore, 59);
+    }
+    overallScore = overallScore.clamp(0, 100);
+
+    final estimates = const DefectRepairEstimateReport(
+      defectItems: [],
+      totalEstimatedRepairCostEgp: 0,
+      totalEstimatedRepairCostUsd: 0,
+      recommendedBuyerNegotiationDeductionEgp: 0,
+      financialVerdictEn: 'No repair estimate: costs are not measured by the app. Enter from a real quote.',
+      financialVerdictAr: 'لا يوجد تقدير: التكاليف لا يقيسها التطبيق. أدخلها من عرض سعر فعلي.',
+    );
 
     final hashNum = (liveVin.hashCode ^ DateTime.now().millisecondsSinceEpoch).abs() % 0xFFFF;
     final hashStr = "AUDIT-LIVE-${hashNum.toRadixString(16).toUpperCase().padLeft(4, '0')}";
@@ -1056,12 +1517,12 @@ class PrePurchaseAuditScorecard {
     const titleCheck = TitleSalvageCheckAudit.notAssessed();
 
     return PrePurchaseAuditScorecard(
-      overallScore: pts,
-      powertrainScore: pts >= 80 ? 92 : 60,
-      chassisAbsScore: pts >= 80 ? 94 : 65,
-      electronicsNetworkScore: pts >= 80 ? 95 : 70,
-      safetySrsScore: hasSrsCrashData ? 30 : (pts >= 80 ? 98 : 55),
-      emissionsCatalystScore: fraud.isRecentlyCleared ? 50 : 90,
+      overallScore: overallScore,
+      powertrainScore: powertrainScore,
+      chassisAbsScore: chassisAbsScore,
+      electronicsNetworkScore: electronicsNetworkScore,
+      safetySrsScore: safetySrsScore,
+      emissionsCatalystScore: emissionsCatalystScore,
       odometerAudit: odo,
       codeClearingAudit: fraud,
       vinAudit: vin,

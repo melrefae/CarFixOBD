@@ -4,11 +4,11 @@ import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 import 'package:printing/printing.dart';
 import 'package:intl/intl.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_strings_en.dart';
 import '../../data/models/inspection_report.dart';
 import '../../domain/exporters/pdf_report_generator.dart';
 import '../providers/obd_state.dart';
 import 'cloud_backup_screen.dart';
+import 'job_cards_screen.dart';
 
 /// Inspection reports history and PDF sharing screen
 class ReportsScreen extends StatefulWidget {
@@ -21,6 +21,12 @@ class ReportsScreen extends StatefulWidget {
 class _ReportsScreenState extends State<ReportsScreen> {
   final TextEditingController _searchController = TextEditingController();
   String _filter = "";
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -181,9 +187,24 @@ class _ReportsScreenState extends State<ReportsScreen> {
             ],
 
             const SizedBox(height: 12),
-            Row(
-              mainAxisAlignment: MainAxisAlignment.end,
+            Wrap(
+              alignment: WrapAlignment.end,
+              spacing: 8,
+              runSpacing: 8,
               children: [
+                OutlinedButton.icon(
+                  icon: const Icon(Icons.request_quote_outlined, size: 16),
+                  label: Text(
+                    AppLocalizations.of(context).localeName == 'ar' ? 'كارت شغل' : 'Job Card',
+                    style: const TextStyle(fontSize: 12),
+                  ),
+                  onPressed: () {
+                    Navigator.push(
+                      context,
+                      MaterialPageRoute(builder: (_) => JobCardEditScreen(reportPrefill: report)),
+                    );
+                  },
+                ),
                 OutlinedButton.icon(
                   icon: const Icon(Icons.picture_as_pdf, size: 16),
                   label: Text(AppLocalizations.of(context).exportPdf, style: const TextStyle(fontSize: 12)),
@@ -192,7 +213,6 @@ class _ReportsScreenState extends State<ReportsScreen> {
                     await Printing.layoutPdf(onLayout: (_) => pdfBytes);
                   },
                 ),
-                const SizedBox(width: 8),
                 ElevatedButton.icon(
                   style: ElevatedButton.styleFrom(
                     backgroundColor: const Color(0xFF25D366),

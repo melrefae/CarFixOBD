@@ -92,6 +92,7 @@ class _UsedCarWizardScreenState extends State<UsedCarWizardScreen> {
         'noCar': _noCar,
         'hasCar': _hasCar,
         'snapshot': _snapshot,
+        'scorecard': _card?.toJson(),
         'extra': _x.toJson(),
         'checklist': _checklistMap(),
       };
@@ -134,13 +135,22 @@ class _UsedCarWizardScreenState extends State<UsedCarWizardScreen> {
       ),
     );
     if (go == true) {
+      PrePurchaseAuditScorecard? restoredCard;
+      if (d['scorecard'] is Map) {
+        try {
+          restoredCard = PrePurchaseAuditScorecard.fromJson(
+            Map<String, dynamic>.from(d['scorecard'] as Map),
+          );
+        } catch (_) {}
+      }
       setState(() {
         _id = (d['id'] ?? _id).toString();
         _x.loadJson(Map<String, dynamic>.from(d['extra'] as Map));
         _checklist = _applyChecklist(ManualInspectionReport.defaultWorkshopChecklist(), Map<String, int>.from((d['checklist'] ?? {}) as Map));
         _snapshot = Map<String, String>.from((d['snapshot'] ?? {}) as Map);
+        _card = restoredCard;
         _noCar = (d['noCar'] ?? false) as bool;
-        _snapshotOnly = ((d['hasCar'] ?? false) as bool) && _snapshot.isNotEmpty;
+        _snapshotOnly = _card == null && ((d['hasCar'] ?? false) as bool) && _snapshot.isNotEmpty;
       });
     } else {
       await WorkshopStore.clearDraft();

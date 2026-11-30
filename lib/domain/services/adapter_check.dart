@@ -71,8 +71,35 @@ class AdapterCheck {
     var sawStn = false;
     var identityAnswered = false;
 
+    var linkLost = false;
+
+    Future<String> safeCmd(String cmd, Duration timeout) async {
+      if (linkLost || !d.connection.isConnected) {
+        linkLost = true;
+        return 'DISCONNECTED';
+      }
+      try {
+        return await d.executeCommand(cmd, timeout: timeout);
+      } catch (_) {
+        linkLost = true;
+        return 'DISCONNECTED';
+      }
+    }
+
+    AdapterCheckReport linkLostReport() {
+      items.add(const AdapterCheckItem(
+        CheckLevel.fail,
+        'Adapter link lost',
+        'Adapter disconnected while running the check.',
+        titleAr: 'انقطع اتصال الفيشة',
+        detailAr: 'انقطع اتصال الفيشة أثناء تنفيذ الاختبار.',
+      ));
+      return AdapterCheckReport(items, 0, 0.0, AdapterVerdict.unknown);
+    }
+
     // 1. Identity
-    final ati = await d.executeCommand('AT I', timeout: const Duration(seconds: 2));
+    final ati = await safeCmd('AT I', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
     final okId = ati.isNotEmpty && ati != 'TIMEOUT' && !ati.contains('?');
     identityAnswered = okId;
     items.add(AdapterCheckItem(okId ? CheckLevel.info : CheckLevel.warn, 'Adapter says (AT I)', okId ? ati : 'no usable answer',
@@ -92,12 +119,14 @@ class AdapterCheck {
             titleAr: 'نص النسخة $v', detailAr: 'منطقي لفيشة ELM327. النصوص ممكن تتنسخ.'));
       }
     }
-    final at1 = await d.executeCommand('AT @1', timeout: const Duration(seconds: 2));
+    final at1 = await safeCmd('AT @1', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
     if (at1.isNotEmpty && at1 != 'TIMEOUT' && !at1.contains('?')) {
       items.add(AdapterCheckItem(CheckLevel.info, 'Device description (AT @1)', at1,
           titleAr: 'وصف الجهاز (AT @1)', detailAr: at1));
     }
-    final stn = await d.executeCommand('ST I', timeout: const Duration(seconds: 2));
+    final stn = await safeCmd('ST I', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
     if (stn.isNotEmpty && stn != 'TIMEOUT' && !stn.contains('?')) {
       sawStn = true;
       items.add(AdapterCheckItem(CheckLevel.ok, 'STN chip (OBDLink / vLinker type)', stn,
@@ -105,7 +134,8 @@ class AdapterCheck {
     }
 
     // 2. Voltage
-    final rv = await d.executeCommand('AT RV', timeout: const Duration(seconds: 2));
+    final rv = await safeCmd('AT RV', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
     final volt = HexParser.parseVoltage(rv);
     items.add(AdapterCheckItem(volt != null ? CheckLevel.info : CheckLevel.warn, 'Battery voltage (AT RV)',
         volt != null ? '${volt.toStringAsFixed(1)} V. Compare with a meter; a big difference means the adapter reading is not reliable.' : 'no usable answer',
@@ -113,8 +143,10 @@ class AdapterCheck {
         detailAr: volt != null ? '${volt.toStringAsFixed(1)} V. قارنها بجهاز قياس؛ فرق كبير يعني إن قراءة الفيشة مش مضمونة.' : 'مفيش رد مفيد'));
 
     // 3. Protocol
-    final dpn = await d.executeCommand('AT DPN', timeout: const Duration(seconds: 2));
-    final dp = await d.executeCommand('AT DP', timeout: const Duration(seconds: 2));
+    final dpn = await safeCmd('AT DPN', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
+    final dp = await safeCmd('AT DP', const Duration(seconds: 2));
+    if (linkLost) return linkLostReport();
     final dpOk = dp.isNotEmpty && dp != 'TIMEOUT' && !dp.contains('?');
     items.add(AdapterCheckItem(dpOk ? CheckLevel.info : CheckLevel.warn, 'Protocol in use', 'AT DP: $dp | AT DPN: $dpn',
         titleAr: 'البروتوكول المستخدم', detailAr: 'AT DP: $dp | AT DPN: $dpn'));
@@ -125,8 +157,9 @@ class AdapterCheck {
     if (d.isEcuConnected) {
       for (var i = 0; i < repeats; i++) {
         final sw = Stopwatch()..start();
-        final r = await d.executeCommand('0100', timeout: const Duration(seconds: 3));
+        final r = await safeCmd('0100', const Duration(seconds: 3));
         sw.stop();
+        if (linkLost) break;
         final ok = RegExp(r'(?<![0-9A-F])41\s?00(\s?[0-9A-F]{2}){4}', caseSensitive: false).hasMatch(r);
         if (ok) { good++; times.add(sw.elapsedMilliseconds); }
       }
@@ -134,15 +167,18 @@ class AdapterCheck {
     times.sort();
     final median = times.isEmpty ? 0 : times[times.length ~/ 2];
     final rate = d.isEcuConnected ? good / repeats : 0.0;
-    if (!d.isEcuConnected) {
+    if (linkLost) {
+      items.add(const AdapterCheckItem(CheckLevel.fail, 'Repeat test (0100)', 'adapter disconnected mid-test',
+          titleAr: 'اختبار التكرار (0100)', detailAr: 'انقطع اتصال الفيشة أثناء الاختبار'));
+    } else if (!d.isEcuConnected) {
       items.add(const AdapterCheckItem(CheckLevel.warn, 'Repeat test (0100)', 'skipped: no ECU connected. Turn the key ON and connect to the car first.',
           titleAr: 'اختبار التكرار (0100)', detailAr: 'اتخطى: مفيش كنترول متوصل. افتح الكونتاك واتصل بالعربية الأول.'));
     } else if (good == repeats) {
       items.add(AdapterCheckItem(CheckLevel.ok, 'Repeat test (0100 x$repeats)', 'all $repeats answered, median $median ms',
           titleAr: 'اختبار التكرار (0100 ×$repeats)', detailAr: 'كل الـ $repeats ردوا، الوسيط $median مللي ثانية'));
     } else if (good == 0) {
-      items.add(AdapterCheckItem(CheckLevel.fail, 'Repeat test (0100 x$repeats)', 'no valid answer',
-          titleAr: 'اختبار التكرار (0100 ×$repeats)', detailAr: 'مفيش رد صحيح'));
+      items.add(AdapterCheckItem(CheckLevel.fail, 'Repeat test (0100 x$repeats)', 'no valid answer (0 of $repeats)',
+          titleAr: 'اختبار التكرار (0100 ×$repeats)', detailAr: 'مفيش رد صحيح (0 من $repeats)'));
     } else {
       items.add(AdapterCheckItem(CheckLevel.warn, 'Repeat test (0100 x$repeats)', '$good of $repeats answered. Dropped replies: cable/Bluetooth link, weak power, or a poor adapter.',
           titleAr: 'اختبار التكرار (0100 ×$repeats)', detailAr: '$good من $repeats ردوا. الردود الساقطة سببها كابل/بلوتوث أو كهربا ضعيفة أو فيشة رديئة.'));
@@ -158,20 +194,38 @@ class AdapterCheck {
     }
 
     // 6. Long reply (VIN needs several lines on most buses). Some cars do not support it.
-    if (d.isEcuConnected) {
-      final vin = await d.executeCommand('0902', timeout: const Duration(seconds: 5));
-      final vinOk = vin != 'TIMEOUT' && !HexParser.isErrorResponse(vin) && HexParser.parseVin(HexParser.extractBytes(vin)).length >= 15;
-      items.add(AdapterCheckItem(vinOk ? CheckLevel.ok : CheckLevel.info, 'Long reply (VIN, mode 09 02)',
-          vinOk ? 'multi-line reply read correctly' : 'no VIN. Many cars before 2005 do not provide it, so this alone is not an adapter fault.',
-          titleAr: 'رد طويل (VIN، مود 09 02)',
-          detailAr: vinOk ? 'الرد متعدد السطور اتقري صح' : 'مفيش VIN. عربيات كتير قبل 2005 مش بتوفره، فده لوحده مش عيب في الفيشة.'));
+    if (d.isEcuConnected && !linkLost) {
+      final vin = await safeCmd('0902', const Duration(seconds: 5));
+      if (!linkLost) {
+        final vinOk = vin != 'TIMEOUT' && !HexParser.isErrorResponse(vin) && HexParser.parseVin(HexParser.extractBytes(vin)).length >= 15;
+        items.add(AdapterCheckItem(vinOk ? CheckLevel.ok : CheckLevel.info, 'Long reply (VIN, mode 09 02)',
+            vinOk ? 'multi-line reply read correctly' : 'no VIN. Many cars before 2005 do not provide it, so this alone is not an adapter fault.',
+            titleAr: 'رد طويل (VIN، مود 09 02)',
+            detailAr: vinOk ? 'الرد متعدد السطور اتقري صح' : 'مفيش VIN. عربيات كتير قبل 2005 مش بتوفره، فده لوحده مش عيب في الفيشة.'));
+      }
+    }
+
+    // Extra warning when an STN-type chip drops packets (likely wiring / power / BT noise rather than clone).
+    if (!linkLost && sawStn && d.isEcuConnected && rate < 0.8) {
+      items.add(const AdapterCheckItem(CheckLevel.warn, 'STN link instability',
+          'STN chip identified cleanly, but repeat queries dropped. Check DLC pin fit, 12V supply, or Bluetooth interference.',
+          titleAr: 'عدم استقرار مع شريحة STN',
+          detailAr: 'شريحة STN اتعرفت صح لكن فيه ردود ساقطة. راجع ثبات فيشة الـ OBD أو فولت البطارية أو تشويش البلوتوث.'));
     }
 
     // Verdict: never proof, only what the evidence above shows.
     final AdapterVerdict verdict;
-    if (sawV2x || (d.isEcuConnected && rate > 0 && rate < 0.8)) {
+    if (linkLost) {
+      verdict = AdapterVerdict.unknown;
+    } else if (sawV2x) {
       verdict = AdapterVerdict.likelyClone;
-    } else if (sawStn || (sawV1x && d.isEcuConnected && rate == 1.0)) {
+    } else if (sawStn) {
+      // A confirmed STN chip dropping packets (< 0.8) stays inconclusive (wiring/power), never mislabeled as a clone.
+      verdict = (!d.isEcuConnected || rate >= 0.8) ? AdapterVerdict.likelyGenuine : AdapterVerdict.unknown;
+    } else if (d.isEcuConnected && rate < 0.8) {
+      // Covers both partial drops (0 < rate < 0.8) and completely broken ECU replies (rate == 0.0).
+      verdict = AdapterVerdict.likelyClone;
+    } else if (sawV1x && d.isEcuConnected && rate == 1.0) {
       verdict = AdapterVerdict.likelyGenuine;
     } else if (!identityAnswered) {
       verdict = AdapterVerdict.unknown;

@@ -417,7 +417,7 @@ class HomeDashboardScreen extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  firstAlarm.titleEn,
+                  state.isArabic ? firstAlarm.titleAr : firstAlarm.titleEn,
                   style: TextStyle(
                     fontWeight: FontWeight.bold,
                     color: isCritical ? AppColors.dangerRed : AppColors.warningOrange,
@@ -425,7 +425,7 @@ class HomeDashboardScreen extends StatelessWidget {
                   ),
                 ),
                 Text(
-                  firstAlarm.messageEn,
+                  state.isArabic ? firstAlarm.messageAr : firstAlarm.messageEn,
                   style: const TextStyle(fontSize: 12, color: Colors.white),
                 ),
               ],

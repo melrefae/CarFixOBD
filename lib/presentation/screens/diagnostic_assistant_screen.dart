@@ -19,18 +19,19 @@ class DiagnosticAssistantScreen extends StatefulWidget {
 class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> with SingleTickerProviderStateMixin {
   late TabController _tabController;
 
-  // Fuel trim test values
-  double _stftIdle = 3.5;
-  double _ltftIdle = 16.0;
-  double _stftLoad = 2.0;
-  double _ltftLoad = 4.0;
+  // Fuel trim test values (neutral 0.0% until live capture or manual adjustment)
+  double _stftIdle = 0.0;
+  double _ltftIdle = 0.0;
+  double _stftLoad = 0.0;
+  double _ltftLoad = 0.0;
+  bool _hasTrimSample = false;
   bool _isCapturingTrims = false;
   String? _trimCaptureNote;
 
-  // Battery test values
-  double _restingVoltage = 12.5;
-  double _crankingVoltage = 10.2;
-  double _runningVoltage = 14.2;
+  // Battery test values (null until live sampling or manual adjustment)
+  double? _restingVoltage;
+  double? _crankingVoltage;
+  double? _runningVoltage;
   bool _isSamplingBattery = false;
   Timer? _batteryTimer;
 
@@ -69,6 +70,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
       if (!mounted) return;
       if (stft != null || ltft != null) {
         setState(() {
+          _hasTrimSample = true;
           if (isLoad) {
             if (stft != null) _stftLoad = stft.clamp(-25.0, 25.0);
             if (ltft != null) _ltftLoad = ltft.clamp(-25.0, 25.0);
@@ -103,14 +105,19 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
     }
 
     if (!state.isConnected || state.driver == null) return;
-    double lowestSeen = state.batteryVoltage;
-    double highestSeen = state.batteryVoltage;
+    final initialV = state.batteryVoltage;
+    double lowestSeen = initialV > 5.0 ? initialV : 12.6;
+    double highestSeen = initialV > 5.0 ? initialV : 0.0;
 
     setState(() {
       _isSamplingBattery = true;
-      _restingVoltage = state.batteryVoltage.clamp(10.0, 13.5);
-      _crankingVoltage = state.batteryVoltage.clamp(7.0, 12.0);
-      _runningVoltage = state.batteryVoltage.clamp(11.5, 16.0);
+      if (initialV > 5.0) {
+        _restingVoltage = initialV.clamp(10.0, 13.5);
+        _crankingVoltage = initialV.clamp(7.0, 12.0);
+        if (initialV >= 13.2) {
+          _runningVoltage = initialV.clamp(11.5, 16.0);
+        }
+      }
     });
 
     _batteryTimer = Timer.periodic(const Duration(milliseconds: 120), (timer) async {
@@ -251,7 +258,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
                   value: _stftIdle,
                   min: -25,
                   max: 25,
-                  onChanged: (v) => setState(() => _stftIdle = v),
+                  onChanged: (v) => setState(() { _hasTrimSample = true; _stftIdle = v; }),
                 ),
               ),
               const SizedBox(width: 10),
@@ -261,7 +268,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
                   value: _ltftIdle,
                   min: -25,
                   max: 25,
-                  onChanged: (v) => setState(() => _ltftIdle = v),
+                  onChanged: (v) => setState(() { _hasTrimSample = true; _ltftIdle = v; }),
                 ),
               ),
             ],
@@ -279,7 +286,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
                   value: _stftLoad,
                   min: -25,
                   max: 25,
-                  onChanged: (v) => setState(() => _stftLoad = v),
+                  onChanged: (v) => setState(() { _hasTrimSample = true; _stftLoad = v; }),
                 ),
               ),
               const SizedBox(width: 10),
@@ -289,7 +296,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
                   value: _ltftLoad,
                   min: -25,
                   max: 25,
-                  onChanged: (v) => setState(() => _ltftLoad = v),
+                  onChanged: (v) => setState(() { _hasTrimSample = true; _ltftLoad = v; }),
                 ),
               ),
             ],
@@ -297,46 +304,70 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           const SizedBox(height: 24),
 
           // Diagnostic result card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: result.isSevere ? AppColors.dangerRed.withOpacity(0.15) : AppColors.successGreen.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen, width: 1.5),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(result.isSevere ? Icons.warning_rounded : Icons.check_circle,
-                        color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: Text(
-                        isAr ? result.statusAr : result.statusEn,
-                        style: TextStyle(
-                          fontSize: 16,
-                          fontWeight: FontWeight.bold,
-                          color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen,
+          if (!_hasTrimSample)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cardSurfaceHighlight,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.info_outline, color: AppColors.textMuted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      isAr
+                          ? 'لم يتم سحب قراءات توازن الوقود بعد. التقط القراءة الحية أعلاه أو حرك المؤشرات للتشخيص.'
+                          : 'No fuel trim readings captured yet. Capture live trims above or adjust sliders to evaluate.',
+                      style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: result.isSevere ? AppColors.dangerRed.withOpacity(0.15) : AppColors.successGreen.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen, width: 1.5),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      Icon(result.isSevere ? Icons.warning_rounded : Icons.check_circle,
+                          color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          isAr ? result.statusAr : result.statusEn,
+                          style: TextStyle(
+                            fontSize: 16,
+                            fontWeight: FontWeight.bold,
+                            color: result.isSevere ? AppColors.dangerRed : AppColors.successGreen,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-                Text(isAr ? result.diagnosisAr : result.diagnosisEn, style: const TextStyle(fontSize: 13, color: AppColors.textWhite, height: 1.4)),
-                const SizedBox(height: 12),
-                const Divider(color: Color(0xFF37474F)),
-                Text(
-                  l10n.daAction,
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryYellow),
-                ),
-                const SizedBox(height: 4),
-                Text(isAr ? result.recommendationAr : result.recommendationEn, style: const TextStyle(fontSize: 12, color: AppColors.textWhite, height: 1.4)),
-              ],
+                    ],
+                  ),
+                  const SizedBox(height: 8),
+                  Text(isAr ? result.diagnosisAr : result.diagnosisEn, style: const TextStyle(fontSize: 13, color: AppColors.textWhite, height: 1.4)),
+                  const SizedBox(height: 12),
+                  const Divider(color: Color(0xFF37474F)),
+                  Text(
+                    l10n.daAction,
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold, color: AppColors.primaryYellow),
+                  ),
+                  const SizedBox(height: 4),
+                  Text(isAr ? result.recommendationAr : result.recommendationEn, style: const TextStyle(fontSize: 12, color: AppColors.textWhite, height: 1.4)),
+                ],
+              ),
             ),
-          ),
         ],
       ),
     );
@@ -344,11 +375,14 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
 
   Widget _buildBatteryTab(ObdState state, AppLocalizations l10n) {
     final isAr = state.isArabic;
-    final result = BatteryHealthChecker.evaluate(
-      restingVoltage: _restingVoltage,
-      minCrankingVoltage: _crankingVoltage,
-      runningVoltage: _runningVoltage,
-    );
+    final hasAnyVoltage = _restingVoltage != null || _crankingVoltage != null || _runningVoltage != null;
+    final result = hasAnyVoltage
+        ? BatteryHealthChecker.evaluate(
+            restingVoltage: _restingVoltage ?? 12.6,
+            minCrankingVoltage: _crankingVoltage ?? 0.0,
+            runningVoltage: _runningVoltage ?? 0.0,
+          )
+        : null;
 
     return SingleChildScrollView(
       padding: const EdgeInsets.all(16),
@@ -383,8 +417,9 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           const SizedBox(height: 16),
 
           _buildSliderTile(
-            label: l10n.daResting(_restingVoltage.toStringAsFixed(1)),
-            value: _restingVoltage,
+            label: l10n.daResting(_restingVoltage?.toStringAsFixed(1) ?? '--'),
+            value: _restingVoltage ?? 10.0,
+            displayText: _restingVoltage != null ? _restingVoltage!.toStringAsFixed(1) : '--',
             min: 10.0,
             max: 13.5,
             onChanged: (v) => setState(() => _restingVoltage = v),
@@ -392,8 +427,9 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           const SizedBox(height: 12),
 
           _buildSliderTile(
-            label: l10n.daCranking(_crankingVoltage.toStringAsFixed(1)),
-            value: _crankingVoltage,
+            label: l10n.daCranking(_crankingVoltage?.toStringAsFixed(1) ?? '--'),
+            value: _crankingVoltage ?? 7.0,
+            displayText: _crankingVoltage != null ? _crankingVoltage!.toStringAsFixed(1) : '--',
             min: 7.0,
             max: 12.0,
             onChanged: (v) => setState(() => _crankingVoltage = v),
@@ -401,8 +437,9 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           const SizedBox(height: 12),
 
           _buildSliderTile(
-            label: l10n.daRunning(_runningVoltage.toStringAsFixed(1)),
-            value: _runningVoltage,
+            label: l10n.daRunning(_runningVoltage?.toStringAsFixed(1) ?? '--'),
+            value: _runningVoltage ?? 11.5,
+            displayText: _runningVoltage != null ? _runningVoltage!.toStringAsFixed(1) : '--',
             min: 11.5,
             max: 16.0,
             onChanged: (v) => setState(() => _runningVoltage = v),
@@ -410,39 +447,63 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           const SizedBox(height: 24),
 
           // Electrical health result card
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              color: result.isBatteryGood && result.isAlternatorGood
-                  ? AppColors.successGreen.withOpacity(0.15)
-                  : AppColors.dangerRed.withOpacity(0.15),
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(
-                color: result.isBatteryGood && result.isAlternatorGood ? AppColors.successGreen : AppColors.dangerRed,
-                width: 1.5,
+          if (result == null)
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: AppColors.cardSurfaceHighlight,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder, width: 1.5),
+              ),
+              child: Row(
+                children: [
+                  const Icon(Icons.battery_unknown, color: AppColors.textMuted),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Text(
+                      isAr
+                          ? 'لم يتم قياس جهد البطارية بعد. اضغط بدء القياس أعلاه أو حرك المؤشرات يدوياً.'
+                          : 'No battery voltages sampled yet. Tap Start Sampling above or adjust sliders manually.',
+                      style: const TextStyle(fontSize: 13, color: AppColors.textMuted, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else
+            Container(
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(
+                color: result.isBatteryGood && result.isAlternatorGood
+                    ? AppColors.successGreen.withOpacity(0.15)
+                    : AppColors.dangerRed.withOpacity(0.15),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(
+                  color: result.isBatteryGood && result.isAlternatorGood ? AppColors.successGreen : AppColors.dangerRed,
+                  width: 1.5,
+                ),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.daBatteryHealth(isAr ? result.batteryStatusAr : result.batteryStatusEn),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textWhite),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    l10n.daAlternatorHealth(isAr ? result.alternatorStatusAr : result.alternatorStatusEn),
+                    style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textWhite),
+                  ),
+                  const SizedBox(height: 10),
+                  const Divider(color: Color(0xFF37474F)),
+                  Text(
+                    l10n.daRecommendation(isAr ? result.recommendationAr : result.recommendationEn),
+                    style: const TextStyle(fontSize: 12, color: AppColors.primaryYellow, height: 1.4),
+                  ),
+                ],
               ),
             ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  l10n.daBatteryHealth(isAr ? result.batteryStatusAr : result.batteryStatusEn),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textWhite),
-                ),
-                const SizedBox(height: 6),
-                Text(
-                  l10n.daAlternatorHealth(isAr ? result.alternatorStatusAr : result.alternatorStatusEn),
-                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.textWhite),
-                ),
-                const SizedBox(height: 10),
-                const Divider(color: Color(0xFF37474F)),
-                Text(
-                  l10n.daRecommendation(isAr ? result.recommendationAr : result.recommendationEn),
-                  style: const TextStyle(fontSize: 12, color: AppColors.primaryYellow, height: 1.4),
-                ),
-              ],
-            ),
-          ),
         ],
       ),
     );
@@ -454,6 +515,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
     required double min,
     required double max,
     required ValueChanged<double> onChanged,
+    String? displayText,
   }) {
     return Container(
       padding: const EdgeInsets.all(10),
@@ -463,7 +525,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
         children: [
           Text(label, style: const TextStyle(fontSize: 11, color: AppColors.textMuted)),
           Slider(
-            value: value,
+            value: value.clamp(min, max),
             min: min,
             max: max,
             activeColor: AppColors.primaryYellow,
@@ -472,7 +534,7 @@ class _DiagnosticAssistantScreenState extends State<DiagnosticAssistantScreen> w
           ),
           Center(
             child: Text(
-              value.toStringAsFixed(1),
+              displayText ?? value.toStringAsFixed(1),
               style: const TextStyle(fontWeight: FontWeight.bold, color: AppColors.textWhite, fontSize: 13),
             ),
           ),

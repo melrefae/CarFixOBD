@@ -98,39 +98,44 @@ class UdsReadService {
       return UdsReadReport(const [], 'UDS needs a CAN connection. This car is connected on "${d.activeProtocol}", so no UDS read was tried. Older cars (before about 2008) usually do not answer UDS.');
     }
     final ecus = <UdsEcuResult>[];
+    var disconnected = false;
     for (final h in headers) {
       var answered = false;
       var dtcAnswered = false;
       var dtcs = <UdsDtc>[];
       final ident = <String, String>{};
       final notes = <String>[];
-      final r19 = await d.sendToModule(h, '1902FF', timeout: const Duration(milliseconds: 1500));
-      final b19 = HexParser.extractBytes(r19);
-      if (r19 != 'TIMEOUT' && b19.isNotEmpty) {
-        answered = true;
-        if (_negative(b19, 0x19)) {
-          notes.add('Service 19 refused (code 0x${b19.last.toRadixString(16).toUpperCase().padLeft(2, '0')}).');
-        } else if (b19.contains(0x59)) {
-          dtcAnswered = true;
-          dtcs = parseDtcReport(b19);
+      try {
+        final r19 = await d.sendToModule(h, '1902FF', timeout: const Duration(milliseconds: 1500));
+        final b19 = HexParser.extractBytes(r19);
+        if (r19 != 'TIMEOUT' && b19.isNotEmpty) {
+          answered = true;
+          if (_negative(b19, 0x19)) {
+            notes.add('Service 19 refused (code 0x${b19.last.toRadixString(16).toUpperCase().padLeft(2, '0')}).');
+          } else if (b19.contains(0x59)) {
+            dtcAnswered = true;
+            dtcs = parseDtcReport(b19);
+          }
         }
-      }
-      for (final e in identDids.entries) {
-        final r = await d.sendToModule(h, '22${e.key}', timeout: const Duration(milliseconds: 1200));
-        final b = HexParser.extractBytes(r);
-        if (r == 'TIMEOUT' || b.isEmpty) continue;
-        answered = true;
-        final v = parseIdent(b, e.key);
-        if (v != null) ident[e.value] = v;
+        for (final e in identDids.entries) {
+          final r = await d.sendToModule(h, '22${e.key}', timeout: const Duration(milliseconds: 1200));
+          final b = HexParser.extractBytes(r);
+          if (r == 'TIMEOUT' || b.isEmpty) continue;
+          answered = true;
+          final v = parseIdent(b, e.key);
+          if (v != null) ident[e.value] = v;
+        }
+      } catch (_) {
+        disconnected = true;
       }
       ecus.add(UdsEcuResult(h, answered, dtcs, dtcAnswered, ident, notes.join(' ')));
-      if (!answered && h == headers.first) {
-        // keep scanning: engine id may be silent while others answer
-      }
+      if (disconnected) break;
     }
-    final note = ecus.any((e) => e.answered)
-        ? 'Read-only. Only modules at the standard ids 7E0 to 7E7 were asked. Other modules (body, ABS, airbag) may use maker-specific ids that are not tried.'
-        : 'No module answered UDS at 7E0 to 7E7. The car probably does not support UDS on these ids (normal for older cars), or the adapter cannot address them.';
+    final note = disconnected
+        ? 'Adapter disconnected while reading UDS modules. Partial results shown.'
+        : ecus.any((e) => e.answered)
+            ? 'Read-only. Only modules at the standard ids 7E0 to 7E7 were asked. Other modules (body, ABS, airbag) may use maker-specific ids that are not tried.'
+            : 'No module answered UDS at 7E0 to 7E7. The car probably does not support UDS on these ids (normal for older cars), or the adapter cannot address them.';
     return UdsReadReport(ecus, note);
   }
 }

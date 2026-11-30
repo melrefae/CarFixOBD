@@ -124,14 +124,32 @@ void main() {
       expect(report.recommendation, contains('Replacement of the converter'));
     });
 
-    test('Insufficient samples returns fallback diagnostic state', () {
+    test('Insufficient samples returns NaN metrics and isHealthy false', () {
       final report = CatalyticHealthAnalyzer.analyze(
         upstreamVolts: [0.5, 0.5],
         downstreamVolts: [0.5, 0.5],
       );
 
+      expect(report.state, equals(CatalyticHealthState.insufficientData));
       expect(report.status, contains('Insufficient Samples'));
-      expect(report.efficiencyPercent, equals(95.0));
+      expect(report.efficiencyPercent.isNaN, isTrue);
+      expect(report.switchingRatio.isNaN, isTrue);
+      expect(report.isHealthy, isFalse);
+      expect(report.isDegraded, isFalse);
+    });
+
+    test('Static upstream waveform (0 transitions) with >=5 samples does not claim 99% efficiency', () {
+      final upstream = [0.7, 0.72, 0.71, 0.69, 0.70, 0.71];
+      final downstream = [0.60, 0.62, 0.64, 0.66, 0.68, 0.70];
+      final report = CatalyticHealthAnalyzer.analyze(
+        upstreamVolts: upstream,
+        downstreamVolts: downstream,
+      );
+
+      expect(report.state, equals(CatalyticHealthState.insufficientData));
+      expect(report.efficiencyPercent.isNaN, isTrue);
+      expect(report.isHealthy, isFalse);
+      expect(report.avgDownstreamVoltage, closeTo(0.65, 1e-6));
     });
   });
 

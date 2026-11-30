@@ -28,6 +28,8 @@ import '../../data/models/freeze_frame.dart';
 import '../../data/models/readiness_monitors.dart';
 import '../../core/utils/hex_parser.dart';
 import '../../data/models/flight_record_model.dart';
+import '../../domain/services/adapter_check.dart';
+import '../../domain/services/uds_read_service.dart';
 import '../../domain/services/safety_alarm_service.dart';
 import '../../domain/services/ecu_capability_service.dart';
 import '../../domain/services/vin_decoder_service.dart';
@@ -433,7 +435,7 @@ class ObdState extends ChangeNotifier {
   }
 
   /// Connect to physical Bluetooth ELM327 adapter by MAC address
-  Future<bool> connectBluetooth(String macAddress, {String? deviceName}) async {
+  Future<bool> connectBluetooth(String macAddress, {String? deviceName, bool fastProbe = false}) async {
     _setStatus('statusConnectingBluetooth', "Connecting to Bluetooth adapter ($macAddress)...", {'p0': macAddress});
     _connectionState = ElmDriverState.connecting;
     _connectedDeviceName = deviceName;
@@ -454,7 +456,7 @@ class ObdState extends ChangeNotifier {
       return false;
     }
 
-    final driverOk = await _initializeDriver();
+    final driverOk = await _initializeDriver(fastProbe: fastProbe);
     if (driverOk) {
       _persistLastAdapter("Bluetooth", macAddress, deviceName ?? "OBD-II Bluetooth");
     }
@@ -718,6 +720,10 @@ class ObdState extends ChangeNotifier {
     _setStatus('statusAuditing', "Auditing genuine multi-ECU telemetry for pre-purchase evaluation...");
     notifyListeners();
 
+    return _withPollingPaused(() => _executeLiveUsedCarAudit());
+  }
+
+  Future<PrePurchaseAuditScorecard> _executeLiveUsedCarAudit() async {
     // 1. Fetch genuine VIN (Mode 09 02 -> UDS 22 F1 90)
     String vin = _currentVin;
     if (vin == "N/A" || vin.isEmpty) {
@@ -757,8 +763,8 @@ class ObdState extends ChangeNotifier {
       }
     } catch (_) {}
 
-    // 5. Read real Fuel Trims & O2 voltage
-    double stft = 0.0;
+    // 5. Read real Fuel Trims & O2 voltage (remain null -> NaN when unsupported)
+    double? stft;
     try {
       final resp = await sendCommand("0106");
       final payload = HexParser.extractPayload(HexParser.extractBytes(resp), 0x01, 0x06);
@@ -767,7 +773,7 @@ class ObdState extends ChangeNotifier {
       }
     } catch (_) {}
 
-    double ltft = 0.0;
+    double? ltft;
     try {
       final resp = await sendCommand("0107");
       final payload = HexParser.extractPayload(HexParser.extractBytes(resp), 0x01, 0x07);
@@ -776,7 +782,7 @@ class ObdState extends ChangeNotifier {
       }
     } catch (_) {}
 
-    double o2Volt = 0.0;
+    double? o2Volt;
     try {
       final resp = await sendCommand("0115");
       final payload = HexParser.extractPayload(HexParser.extractBytes(resp), 0x01, 0x15);
@@ -1065,7 +1071,7 @@ class ObdState extends ChangeNotifier {
       for (final d in unnamedPaired.take(4)) {
         _setStatus('statusProbingPaired', "Probing paired device: ${d.name ?? d.address}...", {'p0': d.name ?? d.address});
         notifyListeners();
-        if (await connectBluetooth(d.address, deviceName: d.name)) {
+        if (await connectBluetooth(d.address, deviceName: d.name, fastProbe: true)) {
           return true;
         }
       }
@@ -1188,7 +1194,7 @@ class ObdState extends ChangeNotifier {
   }
 
   /// Initialize ELM327 protocol driver
-  Future<bool> _initializeDriver() async {
+  Future<bool> _initializeDriver({bool fastProbe = false}) async {
     _connectionState = ElmDriverState.initializing;
     _setStatus('statusInitProtocol', "Initializing adapter & detecting vehicle protocol... Older cars (K-line) can take up to 40 seconds. Keep the key ON.");
     _isVehicleAutoDetected = false;
@@ -1197,7 +1203,7 @@ class ObdState extends ChangeNotifier {
 
     _driver = Elm327Driver(connection: _activeConnection!);
     final cmd = _protocolOverrideCmd ?? selectedVehicle?.atProtocolCmd;
-    final success = await _driver!.initialize(specificProtocolCmd: cmd);
+    final success = await _driver!.initialize(specificProtocolCmd: cmd, fastProbe: fastProbe);
 
     if (success) {
       _batteryVoltage = _driver!.lastBatteryVoltage;
@@ -1358,18 +1364,47 @@ class ObdState extends ChangeNotifier {
     }
   }
 
+  /// Pause live polling cleanly during bus-exclusive diagnostics and restore afterwards
+  Future<T> _withPollingPaused<T>(Future<T> Function() action) async {
+    final wasPolling = _obdRepo?.isPolling ?? false;
+    if (wasPolling) {
+      stopLivePolling();
+      await Future.delayed(const Duration(milliseconds: 120));
+    }
+    try {
+      return await action();
+    } finally {
+      if (wasPolling && isConnected) {
+        startLivePolling();
+      }
+    }
+  }
+
+  /// Run adapter latency/chip diagnostic without polling interleaving
+  Future<AdapterCheckReport?> runAdapterCheck() async {
+    final d = _driver;
+    if (d == null) return null;
+    return _withPollingPaused(() => AdapterCheck.run(d));
+  }
+
+  /// Read multi-module UDS IDs and DTCs without polling interleaving
+  Future<UdsReadReport?> runUdsModuleRead() async {
+    final d = _driver;
+    if (d == null) return null;
+    return _withPollingPaused(() => UdsReadService.run(d));
+  }
+
   /// Refresh Supported Mode 01 PIDs & restart polling cleanly
   Future<void> refreshSupportedPidsAndPoll() async {
     if (!isConnected || _obdRepo == null) return;
-    final wasPolling = _obdRepo!.isPolling;
-    if (wasPolling) {
-      _obdRepo!.stopPolling();
-      await Future.delayed(const Duration(milliseconds: 120));
+    await _withPollingPaused(() async {
+      _obdRepo!.resetUnsupportedPids();
+      await _obdRepo!.discoverSupportedPids(_sensors);
+      notifyListeners();
+    });
+    if (isConnected && !(_obdRepo?.isPolling ?? false)) {
+      startLivePolling();
     }
-    _obdRepo!.resetUnsupportedPids();
-    await _obdRepo!.discoverSupportedPids(_sensors);
-    notifyListeners();
-    startLivePolling();
   }
 
   /// Start background real-time live sensor polling
@@ -1501,80 +1536,83 @@ class ObdState extends ChangeNotifier {
     notifyListeners();
 
     try {
-      for (var node in ecuTopology) {
-        if (node.header.startsWith("LIN")) {
-          node.status = EcuModuleStatus.notResponding;
-          continue;
-        }
-        node.status = EcuModuleStatus.scanning;
-        notifyListeners();
-
-        final stopwatch = Stopwatch()..start();
-        final obdPing = await _driver!.sendToModule(node.header, "0100", timeout: const Duration(milliseconds: 900));
-        bool alive = !HexParser.isErrorResponse(obdPing) && obdPing.contains("41");
-
-        // Fallback/parallel UDS session ping (mandatory for ABS, SRS, BCM, HVAC, EPB, EPS modules!)
-        if (!alive) {
-          final udsPing = await _driver!.sendToModule(node.header, "1001", timeout: const Duration(milliseconds: 900));
-          final udsBytes = HexParser.extractBytes(udsPing);
-          if (!HexParser.isErrorResponse(udsPing) &&
-              (udsBytes.contains(0x50) || (udsBytes.length >= 2 && udsBytes[0] == 0x7F && udsBytes[1] == 0x10))) {
-            alive = true;
+      await _withPollingPaused(() async {
+        for (var node in ecuTopology) {
+          if (node.header.startsWith("LIN")) {
+            node.status = EcuModuleStatus.notResponding;
+            continue;
           }
-        }
+          node.status = EcuModuleStatus.scanning;
+          notifyListeners();
 
-        stopwatch.stop();
-        node.responseLatencyMs = stopwatch.elapsedMilliseconds;
+          final stopwatch = Stopwatch()..start();
+          final obdPing = await _driver!.sendToModule(node.header, "0100", timeout: const Duration(milliseconds: 900));
+          bool alive = !HexParser.isErrorResponse(obdPing) &&
+              RegExp(r'(?<![0-9A-F])41\s?00(\s?[0-9A-F]{2}){4}', caseSensitive: false).hasMatch(obdPing);
 
-        if (alive) {
-          // Real per-module Mode 01 capability map: walk the supported-PID
-          // bitmask chain so the map shows only what this module reported.
-          try {
-            node.supportedPids = await EcuCapabilityService.discoverForModule(
-              _driver!,
-              node.header,
-              firstResponse: obdPing,
-            );
-          } catch (_) {
-            node.supportedPids = <String>{};
-          }
-
-          final dtcSet = <String>{};
-
-          // Try UDS ReadDTCInformation (19 02 FF) first
-          final udsDtcResp = await _driver!.sendToModule(node.header, "1902FF", timeout: const Duration(milliseconds: 1100));
-          final udsDtcBytes = HexParser.extractBytes(udsDtcResp);
-          for (final rec in HexParser.parseUdsDtcs(udsDtcBytes)) {
-            if (rec.isConfirmed || rec.isCurrent || rec.isPending || rec.statusByte != 0) {
-              dtcSet.add(rec.code);
+          // Fallback/parallel UDS session ping (mandatory for ABS, SRS, BCM, HVAC, EPB, EPS modules!)
+          if (!alive) {
+            final udsPing = await _driver!.sendToModule(node.header, "1001", timeout: const Duration(milliseconds: 900));
+            final udsBytes = HexParser.extractBytes(udsPing);
+            if (!HexParser.isErrorResponse(udsPing) &&
+                (udsBytes.contains(0x50) || (udsBytes.length >= 2 && udsBytes[0] == 0x7F && udsBytes[1] == 0x10))) {
+              alive = true;
             }
           }
 
-          // Also query Standard OBD Mode 03 on powertrain modules (7E0/7E1 or any OBD respondent)
-          final obdDtcResp = await _driver!.sendToModule(node.header, "03", timeout: const Duration(milliseconds: 1000));
-          dtcSet.addAll(HexParser.extractDtcList(obdDtcResp));
+          stopwatch.stop();
+          node.responseLatencyMs = stopwatch.elapsedMilliseconds;
 
-          // Fetch real UDS Part Number & SW Version & VIN cleanly
-          final partRaw = await _driver!.sendToModule(node.header, "22F187", timeout: const Duration(milliseconds: 700));
-          final part = HexParser.parseUdsAsciiDid(HexParser.extractBytes(partRaw), 0xF1, 0x87);
-          if (part.isNotEmpty) node.hardwarePartNumber = part;
+          if (alive) {
+            // Real per-module Mode 01 capability map: walk the supported-PID
+            // bitmask chain so the map shows only what this module reported.
+            try {
+              node.supportedPids = await EcuCapabilityService.discoverForModule(
+                _driver!,
+                node.header,
+                firstResponse: obdPing,
+              );
+            } catch (_) {
+              node.supportedPids = <String>{};
+            }
 
-          final swRaw = await _driver!.sendToModule(node.header, "22F189", timeout: const Duration(milliseconds: 700));
-          final sw = HexParser.parseUdsAsciiDid(HexParser.extractBytes(swRaw), 0xF1, 0x89);
-          if (sw.isNotEmpty) node.softwarePartNumber = sw;
+            final dtcSet = <String>{};
 
-          final modVinRaw = await _driver!.sendToModule(node.header, "22F190", timeout: const Duration(milliseconds: 700));
-          final modVin = HexParser.parseVin(HexParser.extractBytes(modVinRaw));
-          if (modVin.length >= 15) node.vin = modVin;
+            // Try UDS ReadDTCInformation (19 02 FF) first
+            final udsDtcResp = await _driver!.sendToModule(node.header, "1902FF", timeout: const Duration(milliseconds: 1100));
+            final udsDtcBytes = HexParser.extractBytes(udsDtcResp);
+            for (final rec in HexParser.parseUdsDtcs(udsDtcBytes)) {
+              if (rec.isConfirmed || rec.isCurrent || rec.isPending || rec.statusByte != 0) {
+                dtcSet.add(rec.code);
+              }
+            }
 
-          node.dtcs = dtcSet.toList();
-          node.status = node.dtcs.isEmpty ? EcuModuleStatus.healthy : EcuModuleStatus.faultPresent;
-        } else {
-          node.status = EcuModuleStatus.notResponding;
-          node.dtcs = [];
+            // Also query Standard OBD Mode 03 on powertrain modules (7E0/7E1 or any OBD respondent)
+            final obdDtcResp = await _driver!.sendToModule(node.header, "03", timeout: const Duration(milliseconds: 1000));
+            dtcSet.addAll(HexParser.extractDtcList(obdDtcResp));
+
+            // Fetch real UDS Part Number & SW Version & VIN cleanly
+            final partRaw = await _driver!.sendToModule(node.header, "22F187", timeout: const Duration(milliseconds: 700));
+            final part = HexParser.parseUdsAsciiDid(HexParser.extractBytes(partRaw), 0xF1, 0x87);
+            if (part.isNotEmpty) node.hardwarePartNumber = part;
+
+            final swRaw = await _driver!.sendToModule(node.header, "22F189", timeout: const Duration(milliseconds: 700));
+            final sw = HexParser.parseUdsAsciiDid(HexParser.extractBytes(swRaw), 0xF1, 0x89);
+            if (sw.isNotEmpty) node.softwarePartNumber = sw;
+
+            final modVinRaw = await _driver!.sendToModule(node.header, "22F190", timeout: const Duration(milliseconds: 700));
+            final modVin = HexParser.parseVin(HexParser.extractBytes(modVinRaw));
+            if (modVin.length >= 15) node.vin = modVin;
+
+            node.dtcs = dtcSet.toList();
+            node.status = node.dtcs.isEmpty ? EcuModuleStatus.healthy : EcuModuleStatus.faultPresent;
+          } else {
+            node.status = EcuModuleStatus.notResponding;
+            node.dtcs = [];
+          }
+          notifyListeners();
         }
-        notifyListeners();
-      }
+      });
     } finally {
       _isScanningTopology = false;
       notifyListeners();
@@ -1765,10 +1803,15 @@ class ObdState extends ChangeNotifier {
     _fullTestCurrentStage = 1;
     notifyListeners();
 
+    final bool wasPolling = _obdRepo?.isPolling ?? false;
     try {
       // Enforce real hardware connection
       if (!isConnected || _obdRepo == null) {
         throw StateError("OBD Hardware Disconnected: Please connect a real OBD adapter (Bluetooth Classic, BLE, Wi-Fi, or USB OTG) before running vehicle diagnostics.");
+      }
+      if (wasPolling) {
+        stopLivePolling();
+        await Future.delayed(const Duration(milliseconds: 120));
       }
 
       final List<FullTestStageResult> stages = [
@@ -2394,30 +2437,36 @@ class ObdState extends ChangeNotifier {
       }
 
       final bool hasO2Samples = upSamples.isNotEmpty || downSamples.isNotEmpty;
-      final CatalyticHealthReport? catalytic = (upSamples.length >= 4 && downSamples.length >= 4)
+      final CatalyticHealthReport? rawCatalytic = (upSamples.length >= 5 && downSamples.length >= 5)
           ? CatalyticHealthAnalyzer.analyze(upstreamVolts: upSamples, downstreamVolts: downSamples)
+          : null;
+      final CatalyticHealthReport? catalytic = (rawCatalytic != null &&
+              rawCatalytic.state != CatalyticHealthState.insufficientData &&
+              !rawCatalytic.efficiencyPercent.isNaN)
+          ? rawCatalytic
           : null;
       updateStage(
         8,
         isCompleted: true,
-        isPassed: catalytic == null ? hasO2Samples : catalytic.isHealthy,
-        hasWarning: !hasO2Samples || (catalytic != null && !catalytic.isHealthy),
+        isPassed: catalytic != null && catalytic.isHealthy,
+        hasWarning: catalytic == null || !catalytic.isHealthy,
         category: "Exhaust Catalyst",
         detailEn: catalytic != null
             ? "Efficiency: ${catalytic.efficiencyPercent.toStringAsFixed(1)}% • ${catalytic.status}"
             : (hasO2Samples
-                ? "B1S1: ${upSamples.isNotEmpty ? upSamples.last.toStringAsFixed(2) : 'N/A'}V • B1S2: ${downSamples.isNotEmpty ? downSamples.last.toStringAsFixed(2) : 'N/A'}V"
+                ? "Insufficient switching samples • B1S1: ${upSamples.isNotEmpty ? upSamples.last.toStringAsFixed(2) : 'N/A'}V • B1S2: ${downSamples.isNotEmpty ? downSamples.last.toStringAsFixed(2) : 'N/A'}V"
                 : "Narrowband O2 PIDs (0114/0115) Not Supported (Wideband/Lambda Car)"),
         detailAr: catalytic != null
             ? "كفاءة الحفاز: ${catalytic.efficiencyPercent.toStringAsFixed(1)}% • ${catalytic.status}"
             : (hasO2Samples
-                ? "حساس 1: ${upSamples.isNotEmpty ? upSamples.last.toStringAsFixed(2) : 'N/A'} فولت"
+                ? "عينات غير كافية لقياس الحفاز • حساس 1: ${upSamples.isNotEmpty ? upSamples.last.toStringAsFixed(2) : 'N/A'} فولت"
                 : "حساسات الأكسجين الضيقة غير مدعومة (السيارة تعتمد Wideband Lambda)"),
         technicalExplanationEn: "Sampled live upstream (B1S1) and post-catalyst (B1S2) O2 waveforms from the ECU without synthetic substitution.",
         technicalExplanationAr: "تم سحب عينات حية فعلية من حساس الشكمان الأمامي والخلفي لقياس استجابة علبة البيئة.",
         recommendationEn: catalytic != null
             ? catalytic.recommendation
-            : "Monitor live O2 waveform in Exhaust / Catalyst screen while holding 2000 RPM.",
+            : (rawCatalytic?.recommendation ??
+                "Monitor live O2 waveform in Exhaust / Catalyst screen while holding 2000 RPM."),
         recommendationAr: catalytic != null
             ? (catalytic.isHealthy
                 ? "علبة البيئة سليمة وكفاءة تحويل العادم ضمن مواصفات المصنع."
@@ -2799,9 +2848,8 @@ class ObdState extends ChangeNotifier {
       );
       await Future.delayed(const Duration(milliseconds: 100));
 
-      // Stage 16: Security Gateway (SGW) & Final Report Compilation
-      final sgwResp = await sendCommand("27 01");
-      final bool sgwLocked = sgwResp.contains("7F") && (sgwResp.contains("33") || sgwResp.contains("22"));
+      // Stage 16: Security Gateway Advisory & Final Report Compilation (non-intrusive read-only summary)
+      const bool sgwLocked = false;
 
       // Health Score Calculation from verified findings only
       int score = 100;
@@ -2832,7 +2880,7 @@ class ObdState extends ChangeNotifier {
         plateNumber: plate,
         vin: vin,
         customerName: "Full System Health Test",
-        customerPhone: "+201553666635",
+        customerPhone: "",
         vehicleMakeModel: vehicleName,
         timestamp: DateTime.now(),
         batteryVoltage: _batteryVoltage,
@@ -2844,7 +2892,7 @@ class ObdState extends ChangeNotifier {
             "Battery: ${measuredVolts.toStringAsFixed(2)}V. "
             "${fuelTrim != null ? 'Fuel Trims: ${fuelTrim.statusEn}. ' : ''}"
             "${catalytic != null ? 'Catalytic Efficiency: ${catalytic.efficiencyPercent.toStringAsFixed(1)}%. ' : ''}"
-            "SGW Gateway: ${sgwLocked ? 'Locked (12+8 harness recommended)' : 'Unlocked / Open'}.",
+            "Session Mode: Read-Only Standard & UDS Diagnostics.",
       );
 
       await reportRepo.saveReport(report);
@@ -2856,18 +2904,18 @@ class ObdState extends ChangeNotifier {
         category: "Security & Report",
         detailEn: "Health Index: $score/100 ($ratingEn) • Report Saved to Workshop DB",
         detailAr: "مؤشر الكفاءة: $score/100 ($ratingAr) • تم حفظ التقرير بسجلات الورشة",
-        technicalExplanationEn: "Interrogated security gateway firewall state. Computed composite Vehicle Health Index across 16 automotive domains and compiled certified workshop inspection archive.",
-        technicalExplanationAr: "التحقق من بوابة الحماية (SGW)، حساب مؤشر الكفاءة الشامل وتصدير التقرير الفني المعتمد لسجلات الورشة.",
+        technicalExplanationEn: "Compiled composite Vehicle Health Index across all interrogated diagnostic domains in safe read-only mode and stored workshop inspection archive.",
+        technicalExplanationAr: "حساب مؤشر الكفاءة الشامل عبر كافة منظومات الفحص في وضع القراءة الآمن وتصدير التقرير الفني المعتمد لسجلات الورشة.",
         recommendationEn: "Full system scan complete. Share or print the inspection report for the customer.",
         recommendationAr: "اكتمل الفحص الشامل بنجاح. يمكنك مشاركة أو طباعة التقرير الفني للعميل.",
-        rawCommand: "27 01",
-        rawHexResponse: sgwResp,
+        rawCommand: "READ-ONLY",
+        rawHexResponse: "Passive read-only diagnostic pass completed",
         parameters: [
-          StageParameterDetail(
-            nameEn: "Security Gateway Firewall",
-            nameAr: "جدار حماية بوابة الأمان (SGW)",
-            value: sgwLocked ? "LOCKED" : "UNLOCKED / OPEN",
-            status: sgwLocked ? StageParameterStatus.warning : StageParameterStatus.normal,
+          const StageParameterDetail(
+            nameEn: "Diagnostic Session Mode",
+            nameAr: "وضع جلسة الفحص",
+            value: "READ-ONLY (Passive)",
+            status: StageParameterStatus.normal,
           ),
           StageParameterDetail(
             nameEn: "Vehicle Health Index",
@@ -2914,6 +2962,9 @@ class ObdState extends ChangeNotifier {
 
       return _lastFullTestResult!;
     } finally {
+      if (wasPolling && isConnected) {
+        startLivePolling();
+      }
       _isRunningFullTest = false;
       notifyListeners();
     }

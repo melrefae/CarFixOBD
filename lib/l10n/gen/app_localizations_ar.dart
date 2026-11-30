@@ -1,5 +1,3 @@
-// ignore: unused_import
-import 'package:intl/intl.dart' as intl;
 import 'app_localizations.dart';
 
 // ignore_for_file: type=lint
@@ -27,8 +25,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get carHistory => 'سجل السيارات';
 
   @override
-  String get noSavedVisitsYetFinish =>
-      'لا توجد زيارات محفوظة. أكمل فحصاً واضغط \"حفظ الزيارة\".';
+  String get noSavedVisitsYetFinish => 'لا توجد زيارات محفوظة. أكمل فحصاً واضغط \"حفظ الزيارة\".';
 
   @override
   String get searchPlateCustomerVin => 'بحث: لوحة، عميل، شاسيه';
@@ -151,8 +148,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get continueSavedDraft => 'متابعة المسودة المحفوظة؟';
 
   @override
-  String get anUnfinishedInspectionWasSaved =>
-      'يوجد فحص غير مكتمل محفوظ على الهاتف.';
+  String get anUnfinishedInspectionWasSaved => 'يوجد فحص غير مكتمل محفوظ على الهاتف.';
 
   @override
   String unfinishedInspectionFor(Object p0) {
@@ -190,8 +186,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get next => 'التالي';
 
   @override
-  String get thisStepReadsOnlyWhat =>
-      'هذه الخطوة تقرأ فقط ما تبلغ به السيارة: العداد في الوحدات والأعطال وتاريخ المسح والشاسيه وجهد البطارية والـ misfire. باقي الفحص يدوي في الخطوة 2.';
+  String get thisStepReadsOnlyWhat => 'هذه الخطوة تقرأ فقط ما تبلغ به السيارة: العداد في الوحدات والأعطال وتاريخ المسح والشاسيه وجهد البطارية والـ misfire. باقي الفحص يدوي في الخطوة 2.';
 
   @override
   String get adapterConnected => 'الأداة متصلة';
@@ -212,8 +207,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get readAgain => 'اقرأ مرة أخرى';
 
   @override
-  String get carReadingsRestoredFromThe =>
-      'قراءات السيارة مستعادة من المسودة. اقرأ مرة أخرى لتحديثها.';
+  String get carReadingsRestoredFromThe => 'قراءات السيارة مستعادة من المسودة. اقرأ مرة أخرى لتحديثها.';
 
   @override
   String get skipNoCarHandInspection => 'تخطي، بدون سيارة (فحص يدوي فقط)';
@@ -234,12 +228,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get misfires => 'الـ Misfire';
 
   @override
-  String get valuesTheCarDidNot =>
-      'القيم التي لم ترد من السيارة تظهر كغير مقروءة. ليس حكماً نهائياً: أكمل الخطوة 2.';
+  String get valuesTheCarDidNot => 'القيم التي لم ترد من السيارة تظهر كغير مقروءة. ليس حكماً نهائياً: أكمل الخطوة 2.';
 
   @override
-  String get handEnteredAnythingLeftEmpty =>
-      'إدخال يدوي. أي حقل فارغ أو \"لم يُفحص\" يُطبع كما هو وليس كسليم.';
+  String get handEnteredAnythingLeftEmpty => 'إدخال يدوي. أي حقل فارغ أو \"لم يُفحص\" يُطبع كما هو وليس كسليم.';
 
   @override
   String get odometerShownKm => 'العداد المعروض (كم)';
@@ -248,8 +240,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get paintThicknessUmGaugeNeeded => 'سماكة الدهان (ميكرون) بجهاز قياس';
 
   @override
-  String get bodyNotesDentsPanelGaps =>
-      'ملاحظات الهيكل (خبطات، فواصل، صدأ، زجاج)';
+  String get bodyNotesDentsPanelGaps => 'ملاحظات الهيكل (خبطات، فواصل، صدأ، زجاج)';
 
   @override
   String get tiresTreadDepthMm => 'الكاوتش: عمق الأخدود (مم)';
@@ -312,8 +303,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get leak => 'تسريب';
 
   @override
-  String get theReportPrintsCarReadings =>
-      'التقرير يطبع قراءات السيارة والبيانات اليدوية في أقسام منفصلة. الدرجة مجرد معادلة بسيطة من قراءات السيارة وليست حكماً.';
+  String get theReportPrintsCarReadings => 'التقرير يطبع قراءات السيارة والبيانات اليدوية في أقسام منفصلة. الدرجة مجرد معادلة بسيطة من قراءات السيارة وليست حكماً.';
 
   @override
   String get fromTheCar => 'من السيارة';
@@ -322,8 +312,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get fromTheCarSavedReadings => 'من السيارة (قراءات محفوظة)';
 
   @override
-  String get noCarReadingHandInspection =>
-      'بدون قراءة من السيارة، فحص يدوي فقط';
+  String get noCarReadingHandInspection => 'بدون قراءة من السيارة، فحص يدوي فقط';
 
   @override
   String get paint => 'الدهان';
@@ -383,8 +372,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get backupOfSavedVisitsAnd => 'نسخة احتياطية للزيارات وأوامر الشغل';
 
   @override
-  String get savedDataLivesOnlyOn =>
-      'البيانات محفوظة على هذا الهاتف فقط. صدّر ملفاً واحتفظ به في مكان آمن (واتساب لنفسك، درايف، بريد). الاستيراد يضيف السجلات ولا يمسح الموجود.';
+  String get savedDataLivesOnlyOn => 'البيانات محفوظة على هذا الهاتف فقط. صدّر ملفاً واحتفظ به في مكان آمن (واتساب لنفسك، درايف، بريد). الاستيراد يضيف السجلات ولا يمسح الموجود.';
 
   @override
   String get exportBackup => 'تصدير نسخة';
@@ -497,8 +485,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get labExperimentalPin => 'المختبر (تجريبي، برقم سري)';
 
   @override
-  String get labFeaturesUnverified =>
-      'تصفير وتكويد وإيموبلايزر وأكتيويتور وADAS وDPF وغيرها. غير مثبتة على سيارة.';
+  String get labFeaturesUnverified => 'تصفير وتكويد وإيموبلايزر وأكتيويتور وADAS وDPF وغيرها. غير مثبتة على سيارة.';
 
   @override
   String get moreTools => 'أدوات إضافية';
@@ -564,26 +551,22 @@ class AppLocalizationsAr extends AppLocalizations {
   String get tapToSelectVehicle => 'اضغط لاختيار سيارة وبدء الفحص';
 
   @override
-  String get fullScanSubtitle =>
-      'فحص شامل لجميع الكنترولات والأعطال وحفظ تقرير PDF';
+  String get fullScanSubtitle => 'فحص شامل لجميع الكنترولات والأعطال وحفظ تقرير PDF';
 
   @override
   String get quickScan30s => 'فحص سريع شامل (30 ثانية)';
 
   @override
-  String get quickScanSubtitle =>
-      'فحص سريع في 30 ثانية: الأعطال والحساسات ورقم الشاسيه والفولت';
+  String get quickScanSubtitle => 'فحص سريع في 30 ثانية: الأعطال والحساسات ورقم الشاسيه والفولت';
 
   @override
-  String get connectAdapterFirst =>
-      'اتصل بفيشة OBD حقيقية الأول (بلوتوث كلاسيك أو BLE أو واي فاي أو USB OTG).';
+  String get connectAdapterFirst => 'اتصل بفيشة OBD حقيقية الأول (بلوتوث كلاسيك أو BLE أو واي فاي أو USB OTG).';
 
   @override
   String get workshopSettings => 'إعدادات الورشة والمركز';
 
   @override
-  String get workshopBrandingSaved =>
-      'تم حفظ إعدادات الورشة والتنبيهات بنجاح ✅';
+  String get workshopBrandingSaved => 'تم حفظ إعدادات الورشة والتنبيهات بنجاح ✅';
 
   @override
   String get suiteTagline => 'منظومة تشخيص السيارات ومتابعة الأسطول';
@@ -616,8 +599,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get enableAlarmSounds => 'تفعيل صوت التنبيه والاهتزاز';
 
   @override
-  String get alarmSoundsSubtitle =>
-      'يعرض تنبيه واهتزاز عندما يتجاوز أي حساس الحدود الآمنة';
+  String get alarmSoundsSubtitle => 'يعرض تنبيه واهتزاز عندما يتجاوز أي حساس الحدود الآمنة';
 
   @override
   String get engineOverheatLimit => 'حد تنبيه سخونة المحرك:';
@@ -635,8 +617,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoReconnectLaunch => 'الاتصال التلقائي عند فتح التطبيق';
 
   @override
-  String get autoReconnectSubtitle =>
-      'إعادة الاتصال تلقائياً بآخر فيشة OBD تم الاقتران بها';
+  String get autoReconnectSubtitle => 'إعادة الاتصال تلقائياً بآخر فيشة OBD تم الاقتران بها';
 
   @override
   String get pairedObdAdapter => 'محول OBD المتصل';
@@ -645,8 +626,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get forget => 'مسح المحول';
 
   @override
-  String get noSavedAdapterYet =>
-      'لم يتم حفظ أي محول حتى الآن. اتصل بمحولك ليتم حفظه تلقائياً.';
+  String get noSavedAdapterYet => 'لم يتم حفظ أي محول حتى الآن. اتصل بمحولك ليتم حفظه تلقائياً.';
 
   @override
   String get saveWorkshopSettings => 'حفظ إعدادات الورشة';
@@ -676,8 +656,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get wifiSettingsTitle => 'إعدادات الواي فاي لفيشة ELM327:';
 
   @override
-  String get wifiDescription =>
-      'معظم فيشات OBD الواي فاي في مصر تبث شبكة باسم \'WiFi_OBDII\' وتستخدم العنوان الافتراضي 192.168.0.10 على بورت 35000.';
+  String get wifiDescription => 'معظم فيشات OBD الواي فاي في مصر تبث شبكة باسم \'WiFi_OBDII\' وتستخدم العنوان الافتراضي 192.168.0.10 على بورت 35000.';
 
   @override
   String get adapterAddressLabel => 'عنوان الفيشة (IP:Port)';
@@ -704,8 +683,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lastAttempt => 'آخر محاولة:';
 
   @override
-  String get retryEcuHandshake =>
-      'إعادة محاولة المصافحة مع الكمبيوتر (الكونتاك ON)';
+  String get retryEcuHandshake => 'إعادة محاولة المصافحة مع الكمبيوتر (الكونتاك ON)';
 
   @override
   String quickReconnect(Object name, Object type) {
@@ -713,8 +691,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get autoDetectSubtitle =>
-      'يفحص USB وبلوتوث كلاسيك وBLE وواي فاي تلقائياً + يتعرف على رقم شاسيه وموديل السيارة';
+  String get autoDetectSubtitle => 'يفحص USB وبلوتوث كلاسيك وBLE وواي فاي تلقائياً + يتعرف على رقم شاسيه وموديل السيارة';
 
   @override
   String get autoDetecting => 'جاري الكشف التلقائي...';
@@ -737,8 +714,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refreshPaired => 'تحديث المقترنة';
 
   @override
-  String get pairedNonAndroidNote =>
-      'على اللابتوب أو الأجهزة غير الأندرويد، افحص تبويب USB / Serial لمنافذ البلوتوث المقترنة أو تبويب BLE 5.0.';
+  String get pairedNonAndroidNote => 'على اللابتوب أو الأجهزة غير الأندرويد، افحص تبويب USB / Serial لمنافذ البلوتوث المقترنة أو تبويب BLE 5.0.';
 
   @override
   String get listeningNearby => 'يستمع لفيشات البلوتوث القريبة...';
@@ -763,15 +739,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get autoProbeWifi => 'بحث تلقائي عن بوابة OBD الواي فاي النشطة';
 
   @override
-  String get noWifiGateway =>
-      'لم تستجب أي بوابة ELM327 واي فاي على المنافذ القياسية.';
+  String get noWifiGateway => 'لم تستجب أي بوابة ELM327 واي فاي على المنافذ القياسية.';
 
   @override
   String get bleTitle => 'بلوتوث منخفض الطاقة (BLE 4.0 / 5.0 GATT)';
 
   @override
-  String get bleDescription =>
-      'يفحص أجهزة BLE القريبة التي تدعم Nordic UART (6E400001)، و0xFFF0 (Veepeak/Vgate)، و0x18F0 (OBDLink/vLinker)، وخصائص 0xFFE0 GATT.';
+  String get bleDescription => 'يفحص أجهزة BLE القريبة التي تدعم Nordic UART (6E400001)، و0xFFF0 (Veepeak/Vgate)، و0x18F0 (OBDLink/vLinker)، وخصائص 0xFFE0 GATT.';
 
   @override
   String get scanningBle => 'جاري فحص أجهزة BLE القريبة...';
@@ -791,8 +765,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get searchingBle => 'يبحث في إعلانات BLE...';
 
   @override
-  String get tapScanBle =>
-      'اضغط \'فحص فيشات OBD BLE القريبة\' بالأعلى لاكتشاف الفيشات العاملة.';
+  String get tapScanBle => 'اضغط \'فحص فيشات OBD BLE القريبة\' بالأعلى لاكتشاف الفيشات العاملة.';
 
   @override
   String bleIdRssi(Object id, Object rssi) {
@@ -809,8 +782,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get usbSerialTitle => 'USB OTG والمنافذ التسلسلية / منافذ COM';
 
   @override
-  String get usbSerialDescription =>
-      'تعريفات USB-OTG حقيقية لأندرويد (FTDI، CH340، CP2102، PL2303، CDC-ACM) بالإضافة لمنافذ macOS/Linux والبلوتوث التسلسلي.';
+  String get usbSerialDescription => 'تعريفات USB-OTG حقيقية لأندرويد (FTDI، CH340، CP2102، PL2303، CDC-ACM) بالإضافة لمنافذ macOS/Linux والبلوتوث التسلسلي.';
 
   @override
   String get enumeratingPorts => 'جاري عدّ المنافذ المتصلة...';
@@ -824,8 +796,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get noUsbDetected =>
-      'لم يتم اكتشاف كابلات USB OTG أو منافذ OBD تسلسلية الآن. وصّل الكابل أو قم بإقران فيشة البلوتوث ثم اضغط تحديث.';
+  String get noUsbDetected => 'لم يتم اكتشاف كابلات USB OTG أو منافذ OBD تسلسلية الآن. وصّل الكابل أو قم بإقران فيشة البلوتوث ثم اضغط تحديث.';
 
   @override
   String portLine(Object port, Object transport) {
@@ -845,8 +816,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get openSerialPort => 'فتح المنفذ التسلسلي المحدد';
 
   @override
-  String get noDtcsFound =>
-      'لا توجد أعطال مسجلة. كنترول المحرك يعمل بحالة ممتازة!';
+  String get noDtcsFound => 'لا توجد أعطال مسجلة. كنترول المحرك يعمل بحالة ممتازة!';
 
   @override
   String get vinLabel => 'رقم الشاسيه (VIN):';
@@ -873,8 +843,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get rescan => 'إعادة الفحص';
 
   @override
-  String get scanningVinMil =>
-      'جاري فحص رقم الشاسيه وحالة لمبة المحرك والأعطال والفولت...';
+  String get scanningVinMil => 'جاري فحص رقم الشاسيه وحالة لمبة المحرك والأعطال والفولت...';
 
   @override
   String detectedDtcs(Object count) {
@@ -891,8 +860,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get codesDetectedCel => 'تم اكتشاف أعطال ولمبة المحرك مضاءة!';
 
   @override
-  String get noMisfires =>
-      'لا توجد أكواد ميسفاير أو كتاليست أو انبعاثات مسجلة في الكمبيوتر.';
+  String get noMisfires => 'لا توجد أكواد ميسفاير أو كتاليست أو انبعاثات مسجلة في الكمبيوتر.';
 
   @override
   String get saveJobCard => 'حفظ أمر شغل الفحص:';
@@ -928,19 +896,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get permanentDtcs => 'الدائمة (Mode 0A)';
 
   @override
-  String get searchDtcHint =>
-      'ابحث بكود العطل أو كلمة (مثال: P0300، ميسفاير)...';
+  String get searchDtcHint => 'ابحث بكود العطل أو كلمة (مثال: P0300، ميسفاير)...';
 
   @override
   String get clearDtcsButton => 'مسح جميع الأعطال وإطفاء لمبة المحرك (Mode 04)';
 
   @override
-  String get dtcsClearedSuccess =>
-      'تم مسح جميع الأعطال وإطفاء لمبة المحرك بنجاح!';
+  String get dtcsClearedSuccess => 'تم مسح جميع الأعطال وإطفاء لمبة المحرك بنجاح!';
 
   @override
-  String get dtcsClearedFail =>
-      'فشل مسح الأعطال. تأكد أن الكونتاك مفتوح (ON) والمحرك مطفي.';
+  String get dtcsClearedFail => 'فشل مسح الأعطال. تأكد أن الكونتاك مفتوح (ON) والمحرك مطفي.';
 
   @override
   String clearPartialRemaining(Object codes, Object count) {
@@ -948,8 +913,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get clearUnconfirmed =>
-      'تم قبول المسح لكن مقدرنش أتأكد، اقرأ الأعطال تاني.';
+  String get clearUnconfirmed => 'تم قبول المسح لكن مقدرنش أتأكد، اقرأ الأعطال تاني.';
 
   @override
   String get noStoredDtcs => 'لا توجد أعطال مؤكدة مسجلة.';
@@ -1035,15 +999,13 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refreshFreezeFrame => 'تحديث لقطة العطل';
 
   @override
-  String get queryingFreezeFrame =>
-      'جاري قراءة بيانات لقطة العطل من الكمبيوتر (Mode 02)...';
+  String get queryingFreezeFrame => 'جاري قراءة بيانات لقطة العطل من الكمبيوتر (Mode 02)...';
 
   @override
   String get noFreezeFrame => 'لا توجد لقطة عطل مسجلة في ذاكرة الكمبيوتر';
 
   @override
-  String get freezeFrameStoredWhen =>
-      'تُحفظ بيانات اللقطة فقط عند تسجيل عطل مؤكد لأول مرة';
+  String get freezeFrameStoredWhen => 'تُحفظ بيانات اللقطة فقط عند تسجيل عطل مؤكد لأول مرة';
 
   @override
   String get triggeringFaultCode => 'كود العطل المسبب:';
@@ -1092,8 +1054,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get leanCondition =>
-      'خليط فقير (تسريب هواء بالمانيفولد أو ضغط بنزين منخفض)';
+  String get leanCondition => 'خليط فقير (تسريب هواء بالمانيفولد أو ضغط بنزين منخفض)';
 
   @override
   String get richCondition => 'خليط غني (رشاش يقطر أو سحب هواء مقيد)';
@@ -1110,8 +1071,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get absCompareTitle => 'مقارنة سرعات العجلات الأربعة (ABS)';
 
   @override
-  String get targetVsActual =>
-      'مقارنة القيم المستهدفة والفعلية (Target vs Actual)';
+  String get targetVsActual => 'مقارنة القيم المستهدفة والفعلية (Target vs Actual)';
 
   @override
   String get railPressure => 'ضغط مسطرة الوقود';
@@ -1142,8 +1102,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get noReportsFound => 'لا توجد تقارير فحص محفوظة';
 
   @override
-  String get noReportsHint =>
-      'شغّل «الفحص السريع» لإنشاء وحفظ تقارير فحص العملاء';
+  String get noReportsHint => 'شغّل «الفحص السريع» لإنشاء وحفظ تقارير فحص العملاء';
 
   @override
   String get deleteReportTooltip => 'حذف التقرير';
@@ -1186,8 +1145,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get vehicleProfiles => 'ملفات السيارات المصرية';
 
   @override
-  String get searchVehicles =>
-      'ابحث عن سيارة (الماركة، الموديل، السنة، المحرك)...';
+  String get searchVehicles => 'ابحث عن سيارة (الماركة، الموديل، السنة، المحرك)...';
 
   @override
   String get tabEgyptianPresets => 'إعدادات مصرية جاهزة';
@@ -1257,8 +1215,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refreshReadiness => 'تحديث الجاهزية';
 
   @override
-  String get readinessQuerying =>
-      'جاري قراءة عدادات جاهزية دورة القيادة (Mode 01 PID 01)...';
+  String get readinessQuerying => 'جاري قراءة عدادات جاهزية دورة القيادة (Mode 01 PID 01)...';
 
   @override
   String get readinessNoData => 'لا توجد بيانات جاهزية بعد';
@@ -1277,8 +1234,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get readinessTip =>
-      'نصيحة فحص قبل الشراء: لو لمبة المحرك مطفية لكن في عدادات «غير مكتملة»، فده معناه إن الأكواد اتمسحت مؤخرًا لإخفاء اللمبة مؤقتًا من غير اكتمال دورة القيادة!';
+  String get readinessTip => 'نصيحة فحص قبل الشراء: لو لمبة المحرك مطفية لكن في عدادات «غير مكتملة»، فده معناه إن الأكواد اتمسحت مؤخرًا لإخفاء اللمبة مؤقتًا من غير اكتمال دورة القيادة!';
 
   @override
   String get readinessSubtitle => 'حالة جاهزية الأنظمة:';
@@ -1296,8 +1252,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get refreshEcuDetails => 'تحديث بيانات الكمبيوتر';
 
   @override
-  String get ecuQuerying =>
-      'جاري قراءة رقم الشاسيه وأرقام المعايرة (Mode 09)...';
+  String get ecuQuerying => 'جاري قراءة رقم الشاسيه وأرقام المعايرة (Mode 09)...';
 
   @override
   String get ecuModuleLabel => 'وحدة التحكم الإلكتروني:';
@@ -1315,8 +1270,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get calIdLabel => 'رقم المعايرة (CALID):';
 
   @override
-  String get calIdSubtitle =>
-      'إصدار السوفتوير والفيرموير المثبت على كمبيوتر المحرك';
+  String get calIdSubtitle => 'إصدار السوفتوير والفيرموير المثبت على كمبيوتر المحرك';
 
   @override
   String get cvnLabel => 'رقم التحقق من المعايرة (CVN):';
@@ -1325,19 +1279,16 @@ class AppLocalizationsAr extends AppLocalizations {
   String get cvnSubtitle => 'بصمة تحقق تضمن سلامة وأصالة معايرة السوفتوير';
 
   @override
-  String get vinSubtitle =>
-      'رقم التعريف الإلكتروني القياسي للسيارة المخزن في ذاكرة الكمبيوتر';
+  String get vinSubtitle => 'رقم التعريف الإلكتروني القياسي للسيارة المخزن في ذاكرة الكمبيوتر';
 
   @override
-  String get protocolSubtitle =>
-      'بروتوكول الاتصال التسلسلي النشط عبر فيشة OBD-II';
+  String get protocolSubtitle => 'بروتوكول الاتصال التسلسلي النشط عبر فيشة OBD-II';
 
   @override
   String get ecuTechNoteTitle => 'ملاحظة للفني (فحص السوفتوير والريماب):';
 
   @override
-  String get ecuTechNoteBody =>
-      'أكواد CALID و CVN تستخدمها مراكز الصيانة للتحقق مما إذا كان سوفتوير السيارة اتعدل بريماب خارجي، أو لو محتاج إعادة برمجة وكالة لحل نشرات فنية.';
+  String get ecuTechNoteBody => 'أكواد CALID و CVN تستخدمها مراكز الصيانة للتحقق مما إذا كان سوفتوير السيارة اتعدل بريماب خارجي، أو لو محتاج إعادة برمجة وكالة لحل نشرات فنية.';
 
   @override
   String get terminalTitle => 'شاشة الأوامر';
@@ -1346,12 +1297,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearTerminalTooltip => 'مسح سجل الأوامر';
 
   @override
-  String get terminalReadyHint =>
-      'شاشة أوامر ELM327 جاهزة.\nاكتب أمر AT أو OBD بالأسفل أو اضغط اختصار سريع بالأعلى.';
+  String get terminalReadyHint => 'شاشة أوامر ELM327 جاهزة.\nاكتب أمر AT أو OBD بالأسفل أو اضغط اختصار سريع بالأعلى.';
 
   @override
-  String get terminalInputHint =>
-      'اكتب أمر AT أو OBD (مثال: AT RV أو 01 0C)...';
+  String get terminalInputHint => 'اكتب أمر AT أو OBD (مثال: AT RV أو 01 0C)...';
 
   @override
   String get sendCommandTooltip => 'إرسال الأمر';
@@ -1398,19 +1347,16 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get mode06Subtitle =>
-      'يكشف عدادات تفويت السلندرات وحالة علبة البيئة والحساسات قبل إضاءة لمبة الأعطال.';
+  String get mode06Subtitle => 'يكشف عدادات تفويت السلندرات وحالة علبة البيئة والحساسات قبل إضاءة لمبة الأعطال.';
 
   @override
-  String get mode06ConnectFirst =>
-      'وصّل فيشة الفحص بالسيارة أولاً لقراءة اختبارات Mode 06.';
+  String get mode06ConnectFirst => 'وصّل فيشة الفحص بالسيارة أولاً لقراءة اختبارات Mode 06.';
 
   @override
   String get mode06Scanning => 'جاري قراءة اختبارات Mode 06 من الكمبيوتر...';
 
   @override
-  String get mode06NoResults =>
-      'لا توجد نتائج Mode 06 من الكمبيوتر لهذا الفلتر.';
+  String get mode06NoResults => 'لا توجد نتائج Mode 06 من الكمبيوتر لهذا الفلتر.';
 
   @override
   String get mode06Rescan => 'إعادة فحص Mode 06';
@@ -1540,8 +1486,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusBluetoothFailed =>
-      'تعذر الاتصال بالفيشة. تأكد من إقران البلوتوث وتوصيل الطاقة.';
+  String get statusBluetoothFailed => 'تعذر الاتصال بالفيشة. تأكد من إقران البلوتوث وتوصيل الطاقة.';
 
   @override
   String statusConnectingWifi(String p0) {
@@ -1549,8 +1494,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusWifiFailed =>
-      'تعذر الاتصال بفيشة الواي فاي. تأكد إنك متصل بشبكتها.';
+  String get statusWifiFailed => 'تعذر الاتصال بفيشة الواي فاي. تأكد إنك متصل بشبكتها.';
 
   @override
   String statusConnectingBle(String p0) {
@@ -1558,8 +1502,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusBleGattFailed =>
-      'تعذر الاتصال بفيشة BLE. تأكد إنها شغالة وقريبة.';
+  String get statusBleGattFailed => 'تعذر الاتصال بفيشة BLE. تأكد إنها شغالة وقريبة.';
 
   @override
   String statusOpeningSerial(String p0) {
@@ -1567,12 +1510,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusSerialFailed =>
-      'تعذر فتح اتصال USB/سيريال. راجع الكابل أو الصلاحيات.';
+  String get statusSerialFailed => 'تعذر فتح اتصال USB/سيريال. راجع الكابل أو الصلاحيات.';
 
   @override
-  String get statusAutoDetecting =>
-      'جاري البحث التلقائي عن فيشة الفحص عبر USB وبلوتوث وBLE وواي فاي...';
+  String get statusAutoDetecting => 'جاري البحث التلقائي عن فيشة الفحص عبر USB وبلوتوث وBLE وواي فاي...';
 
   @override
   String statusCheckingRecent(String p0) {
@@ -1604,8 +1545,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusNoAdapterFound =>
-      'لم يتم العثور على فيشة فحص عبر USB أو بلوتوث أو BLE أو واي فاي. ركّب الفيشة في العربية وحاول تاني.';
+  String get statusNoAdapterFound => 'لم يتم العثور على فيشة فحص عبر USB أو بلوتوث أو BLE أو واي فاي. ركّب الفيشة في العربية وحاول تاني.';
 
   @override
   String statusAutoConnectFailed(String p0) {
@@ -1613,8 +1553,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusAuditing =>
-      'جاري فحص بيانات وحدات السيارة لتقييم ما قبل الشراء...';
+  String get statusAuditing => 'جاري فحص بيانات وحدات السيارة لتقييم ما قبل الشراء...';
 
   @override
   String statusAuditDone(String p0) {
@@ -1622,12 +1561,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusEvaluating =>
-      'جاري تقييم الفيشات المتاحة للاتصال التلقائي...';
+  String get statusEvaluating => 'جاري تقييم الفيشات المتاحة للاتصال التلقائي...';
 
   @override
-  String get statusNoBtDevices =>
-      'لا توجد أجهزة بلوتوث متاحة للاتصال التلقائي.';
+  String get statusNoBtDevices => 'لا توجد أجهزة بلوتوث متاحة للاتصال التلقائي.';
 
   @override
   String statusBestMatched(String p0, String p1) {
@@ -1635,8 +1572,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusHandshakeFailed =>
-      'تعذر إتمام الاتصال الأولي مع أجهزة البلوتوث المقترنة.';
+  String get statusHandshakeFailed => 'تعذر إتمام الاتصال الأولي مع أجهزة البلوتوث المقترنة.';
 
   @override
   String get statusRequestingBtPerm => 'جاري طلب صلاحيات البلوتوث...';
@@ -1663,8 +1599,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusNoBtAdapter =>
-      'لم يتم اكتشاف فيشة بلوتوث. تأكد من الطاقة أو جرّب BLE/USB/واي فاي.';
+  String get statusNoBtAdapter => 'لم يتم اكتشاف فيشة بلوتوث. تأكد من الطاقة أو جرّب BLE/USB/واي فاي.';
 
   @override
   String statusBtError(String p0) {
@@ -1672,12 +1607,10 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusInitProtocol =>
-      'جاري تهيئة الفيشة واكتشاف بروتوكول السيارة... العربيات القديمة (K-line) ممكن تاخد لحد ٤٠ ثانية. خلّي المفتاح ON.';
+  String get statusInitProtocol => 'جاري تهيئة الفيشة واكتشاف بروتوكول السيارة... العربيات القديمة (K-line) ممكن تاخد لحد ٤٠ ثانية. خلّي المفتاح ON.';
 
   @override
-  String get statusConnectedDetecting =>
-      'تم الاتصال بالكمبيوتر | جاري اكتشاف السيارة والـ PIDs المدعومة...';
+  String get statusConnectedDetecting => 'تم الاتصال بالكمبيوتر | جاري اكتشاف السيارة والـ PIDs المدعومة...';
 
   @override
   String statusConnectedDetected(String p0, String p1) {
@@ -1700,16 +1633,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get statusRetrying =>
-      'جاري إعادة محاولة الاتصال بالكمبيوتر (لف المفتاح إلى ON)...';
+  String get statusRetrying => 'جاري إعادة محاولة الاتصال بالكمبيوتر (لف المفتاح إلى ON)...';
 
   @override
-  String get statusEcuNotResponding =>
-      'الكمبيوتر لا يستجيب. تأكد إن المفتاح في وضع ON/RUN.';
+  String get statusEcuNotResponding => 'الكمبيوتر لا يستجيب. تأكد إن المفتاح في وضع ON/RUN.';
 
   @override
-  String get statusReadingVin =>
-      'جاري قراءة الشاسيه والتعرف على السيارة وفحص الأعطال...';
+  String get statusReadingVin => 'جاري قراءة الشاسيه والتعرف على السيارة وفحص الأعطال...';
 
   @override
   String get statusQuickScanDone => 'اكتمل الفحص السريع بنجاح';
@@ -1804,8 +1734,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get clearWarningTitle => 'تحذير: مسح أكواد الأعطال';
 
   @override
-  String get clearWarningBody =>
-      'أنت على وشك مسح كل أكواد الأعطال المسجلة وبيانات اللقطة المتجمدة وإعادة ضبط عدادات الجاهزية. لا يمكن التراجع عن هذا الإجراء. لمبة المحرك ستنطفئ، لكن العطل الميكانيكي قد يكون لا يزال موجودًا وقد تعود اللمبة بعد دورة قيادة.';
+  String get clearWarningBody => 'أنت على وشك مسح كل أكواد الأعطال المسجلة وبيانات اللقطة المتجمدة وإعادة ضبط عدادات الجاهزية. لا يمكن التراجع عن هذا الإجراء. لمبة المحرك ستنطفئ، لكن العطل الميكانيكي قد يكون لا يزال موجودًا وقد تعود اللمبة بعد دورة قيادة.';
 
   @override
   String get mandatoryPreconditions => 'شروط السلامة الإلزامية:';
@@ -1814,8 +1743,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get confirmEngineOff => 'أؤكد أن محرك السيارة مطفأ تمامًا (RPM = 0)';
 
   @override
-  String get confirmIgnitionOn =>
-      'أؤكد أن الكنتاك مفتوح والطبلون شغال (Key ON / Ignition RUN)';
+  String get confirmIgnitionOn => 'أؤكد أن الكنتاك مفتوح والطبلون شغال (Key ON / Ignition RUN)';
 
   @override
   String get confirmClear => 'تأكيد ومسح كل الأكواد';
@@ -1901,8 +1829,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get frSavedLogs => 'سجلات الرحلات المحفوظة (اختبارات الطريق):';
 
   @override
-  String get frNoLogs =>
-      'لا توجد سجلات رحلات بعد.\nاضغط «بدء تسجيل رحلة جديدة» أثناء اختبار الطريق لتسجيل البيانات.';
+  String get frNoLogs => 'لا توجد سجلات رحلات بعد.\nاضغط «بدء تسجيل رحلة جديدة» أثناء اختبار الطريق لتسجيل البيانات.';
 
   @override
   String frFramesEntry(String date, int count) {
@@ -2018,8 +1945,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get topoNoMode01 =>
-      'الكنترول ده مش بيبلّغ عن قراءات Mode 01 القياسية (UDS بس أو مفيش بيانات).';
+  String get topoNoMode01 => 'الكنترول ده مش بيبلّغ عن قراءات Mode 01 القياسية (UDS بس أو مفيش بيانات).';
 
   @override
   String get o2Title => 'فحص حساس الشكمان وكفاءة علبة البيئة';
@@ -2057,8 +1983,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2DownstreamShort => 'B1S2 (خلفي)';
 
   @override
-  String get o2TapPlay =>
-      'اضغط زر التشغيل بالأعلى لبدء قراءة حساسات الأكسجين الحية';
+  String get o2TapPlay => 'اضغط زر التشغيل بالأعلى لبدء قراءة حساسات الأكسجين الحية';
 
   @override
   String get o2Assessment => 'التقييم التشخيصي:';
@@ -2073,8 +1998,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get o2DiagInsufficient => 'جاري جمع بيانات حساسات الأكسجين...';
 
   @override
-  String get o2RecInsufficient =>
-      'اترك المحرك على السلست أو بسرعة ثابتة لمدة 15 ثانية لتجميع الإشارات.';
+  String get o2RecInsufficient => 'اترك المحرك على السلست أو بسرعة ثابتة لمدة 15 ثانية لتجميع الإشارات.';
 
   @override
   String get o2StatusExcellent => 'ممتاز / كفاءة عالية (معيار الوكالة)';
@@ -2085,8 +2009,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get o2RecExcellent =>
-      'لا تحتاج صيانة. نظام العادم يعمل ضمن الحدود المثلى.';
+  String get o2RecExcellent => 'لا تحتاج صيانة. نظام العادم يعمل ضمن الحدود المثلى.';
 
   @override
   String get o2StatusAging => 'علبة البيئة بدأت في التقادم (كفاءة متوسطة)';
@@ -2097,8 +2020,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get o2RecAging =>
-      'افحص تسريب وش العادم أو وقود غير محترق من شر. أضف منظف علبة بيئة عالي الجودة.';
+  String get o2RecAging => 'افحص تسريب وش العادم أو وقود غير محترق من شر. أضف منظف علبة بيئة عالي الجودة.';
 
   @override
   String get o2StatusFailing => 'تدهور شديد / فشل علبة البيئة (مقدمة P0420)';
@@ -2109,8 +2031,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get o2RecFailing =>
-      'قلب علبة البيئة منصهر أو مفرغ أو متسمم بوقود ملوث. يلزم استبدال العلبة أو تنظيف القلب.';
+  String get o2RecFailing => 'قلب علبة البيئة منصهر أو مفرغ أو متسمم بوقود ملوث. يلزم استبدال العلبة أو تنظيف القلب.';
 
   @override
   String get dynoTitle => 'داينو التسارع وقياس القوة الحصانية';
@@ -2196,12 +2117,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lanServerStopped => 'الخادم المحلي متوقف';
 
   @override
-  String get lanActiveDesc =>
-      'أي كمبيوتر أو موبايل على شبكة الـ Wi-Fi الخاصة بالورشة يقدر يفتح الرابط بالأسفل';
+  String get lanActiveDesc => 'أي كمبيوتر أو موبايل على شبكة الـ Wi-Fi الخاصة بالورشة يقدر يفتح الرابط بالأسفل';
 
   @override
-  String get lanStoppedDesc =>
-      'اضغط الزر بالأسفل لبدء بث التشخيص الحي وكروت الشغل عبر الـ Wi-Fi المحلي';
+  String get lanStoppedDesc => 'اضغط الزر بالأسفل لبدء بث التشخيص الحي وكروت الشغل عبر الـ Wi-Fi المحلي';
 
   @override
   String get lanCopyUrl => 'نسخ الرابط';
@@ -2216,22 +2135,19 @@ class AppLocalizationsAr extends AppLocalizations {
   String get lanStart => 'تشغيل خادم الورشة (منفذ 8080)';
 
   @override
-  String get lanStartFail =>
-      'تعذر تشغيل الخادم. تأكد أن الجهاز متصل بشبكة Wi-Fi أو نقطة اتصال.';
+  String get lanStartFail => 'تعذر تشغيل الخادم. تأكد أن الجهاز متصل بشبكة Wi-Fi أو نقطة اتصال.';
 
   @override
   String get lanHowTitle => 'كيف يعمل المركز المحلي بدون إنترنت؟';
 
   @override
-  String get lanHowSteps =>
-      '1. تأكد أن تابلت التشخيص وكمبيوتر الاستقبال/الحسابات متصلين بنفس راوتر الـ Wi-Fi الخاص بالورشة أو نقطة اتصال الموبايل.\n2. لا حاجة لإنترنت خارجي أو باقة؛ البيانات تنتقل بالكامل داخل الشبكة المحلية.\n3. افتح Google Chrome على كمبيوتر الاستقبال واكتب الرابط الظاهر بالأعلى.\n4. تظهر شاشة متابعة لحظية تعرض قراءات الحساسات الحية والأعطال وكروت فحص PDF جاهزة للطباعة على ورق A4.';
+  String get lanHowSteps => '1. تأكد أن تابلت التشخيص وكمبيوتر الاستقبال/الحسابات متصلين بنفس راوتر الـ Wi-Fi الخاص بالورشة أو نقطة اتصال الموبايل.\n2. لا حاجة لإنترنت خارجي أو باقة؛ البيانات تنتقل بالكامل داخل الشبكة المحلية.\n3. افتح Google Chrome على كمبيوتر الاستقبال واكتب الرابط الظاهر بالأعلى.\n4. تظهر شاشة متابعة لحظية تعرض قراءات الحساسات الحية والأعطال وكروت فحص PDF جاهزة للطباعة على ورق A4.';
 
   @override
   String get lanSyncTitle => 'مزامنة كروت الفحص مع الكمبيوتر الرئيسي';
 
   @override
-  String get lanSyncDesc =>
-      'لو تستخدم هذا التابلت تحت السيارة أو في عنبر الصيانة، أرسل كروت الفحص المحفوظة مباشرة إلى كمبيوتر الاستقبال الرئيسي بضغطة واحدة.';
+  String get lanSyncDesc => 'لو تستخدم هذا التابلت تحت السيارة أو في عنبر الصيانة، أرسل كروت الفحص المحفوظة مباشرة إلى كمبيوتر الاستقبال الرئيسي بضغطة واحدة.';
 
   @override
   String get lanMasterIp => 'عنوان IP للكمبيوتر الرئيسي';
@@ -2267,12 +2183,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get benchTapToStart => 'اضغط الزر بالأسفل لبدء الاختبار';
 
   @override
-  String get benchRunningDesc =>
-      'جاري إرسال أوامر التشخيص وقياس زمن الاستجابة...';
+  String get benchRunningDesc => 'جاري إرسال أوامر التشخيص وقياس زمن الاستجابة...';
 
   @override
-  String get benchIdleDesc =>
-      'يفحص أصالة شريحة PIC18F25K80 وبافر الـ UART وسرعة نقل الباكتات';
+  String get benchIdleDesc => 'يفحص أصالة شريحة PIC18F25K80 وبافر الـ UART وسرعة نقل الباكتات';
 
   @override
   String get benchAvg => 'المتوسط';
@@ -2308,8 +2222,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get benchStart => 'بدء الاختبار (10 أوامر تشخيصية)';
 
   @override
-  String get benchNeedConnection =>
-      'من فضلك اتصل بفيشة OBD فعلية (بلوتوث كلاسيك، BLE، واي فاي، أو USB OTG) لتشغيل الاختبار.';
+  String get benchNeedConnection => 'من فضلك اتصل بفيشة OBD فعلية (بلوتوث كلاسيك، BLE، واي فاي، أو USB OTG) لتشغيل الاختبار.';
 
   @override
   String get benchLogTitle => 'سجل الاختبار التسلسلي:';
@@ -2340,16 +2253,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get benchResultExcellent =>
-      'شريحة PIC18F25K80 أصلية عالية الجودة (سريعة) ✅';
+  String get benchResultExcellent => 'شريحة PIC18F25K80 أصلية عالية الجودة (سريعة) ✅';
 
   @override
-  String get benchResultStandard =>
-      'فيشة تشخيص قياسية (جيدة للاستخدام اليومي) 👍';
+  String get benchResultStandard => 'فيشة تشخيص قياسية (جيدة للاستخدام اليومي) 👍';
 
   @override
-  String get benchResultClone =>
-      'فيشة مقلدة رخيصة (Clone v2.1 - استجابة بطيئة) ⚠️';
+  String get benchResultClone => 'فيشة مقلدة رخيصة (Clone v2.1 - استجابة بطيئة) ⚠️';
 
   @override
   String benchLogError(String e) {
@@ -2394,8 +2304,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get encPresets => 'إعدادات السوق المصري';
 
   @override
-  String get encEmpty =>
-      'لا توجد أكواد مطابقة.\nجرّب البحث بكود مثل \'P0171\' أو \'شر\'.';
+  String get encEmpty => 'لا توجد أكواد مطابقة.\nجرّب البحث بكود مثل \'P0171\' أو \'شر\'.';
 
   @override
   String get sevNormal => 'عادي';
@@ -2428,8 +2337,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get sfTitle => 'وظائف دياجزون الخاصة';
 
   @override
-  String get sfSearchHint =>
-      'ابحث عن ريست (مثل Oil، EPB، SAS، BMS، Throttle)...';
+  String get sfSearchHint => 'ابحث عن ريست (مثل Oil، EPB، SAS، BMS، Throttle)...';
 
   @override
   String sfTargetEcu(String ecu) {
@@ -2451,8 +2359,7 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get sfRejected =>
-      'الكنترول رفض أمر الريست الأوتوماتيكي. استخدم الخطوات اليدوية بالأسفل.';
+  String get sfRejected => 'الكنترول رفض أمر الريست الأوتوماتيكي. استخدم الخطوات اليدوية بالأسفل.';
 
   @override
   String get sfCatBodyBcm => 'الهيكل و BCM';
@@ -2570,15 +2477,13 @@ class AppLocalizationsAr extends AppLocalizations {
   }
 
   @override
-  String get codWriteFailed =>
-      'فشل كتابة البرمجة في الكنترول. تأكد من وضع الكونتاكت.';
+  String get codWriteFailed => 'فشل كتابة البرمجة في الكنترول. تأكد من وضع الكونتاكت.';
 
   @override
   String get codRestoreTitle => 'استعادة برمجة الوكالة؟';
 
   @override
-  String get codRestoreBody =>
-      'سيتم إرجاع كل الخصائص المعدلة إلى النسخة الاحتياطية الأصلية المسجلة عند بدء هذه الجلسة.';
+  String get codRestoreBody => 'سيتم إرجاع كل الخصائص المعدلة إلى النسخة الاحتياطية الأصلية المسجلة عند بدء هذه الجلسة.';
 
   @override
   String get codCancel => 'إلغاء';
@@ -2602,8 +2507,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get daTabBattery => 'البطارية والدينامو';
 
   @override
-  String get daMethod =>
-      'طريقة الفحص: سجّل نسب الوقود (STFT + LTFT) على السلست، ثم ثبّت المحرك عند 2500 RPM تحت الحمل. راقب تغير القيم للتمييز فورًا بين تسريب الفاكيوم وضعف طلمبة البنزين.';
+  String get daMethod => 'طريقة الفحص: سجّل نسب الوقود (STFT + LTFT) على السلست، ثم ثبّت المحرك عند 2500 RPM تحت الحمل. راقب تغير القيم للتمييز فورًا بين تسريب الفاكيوم وضعف طلمبة البنزين.';
 
   @override
   String get daCaptureIdle => 'التقاط قراءة السلست';
@@ -2612,12 +2516,10 @@ class AppLocalizationsAr extends AppLocalizations {
   String get daCaptureLoad => 'التقاط قراءة 2500 RPM';
 
   @override
-  String get daReadingIdle =>
-      'جاري قراءة STFT / LTFT على السلست من الكونترول...';
+  String get daReadingIdle => 'جاري قراءة STFT / LTFT على السلست من الكونترول...';
 
   @override
-  String get daReadingLoad =>
-      'جاري قراءة STFT / LTFT عند 2500 RPM من الكونترول...';
+  String get daReadingLoad => 'جاري قراءة STFT / LTFT عند 2500 RPM من الكونترول...';
 
   @override
   String daCaptured(int rpm, String stft, String ltft) {
@@ -2726,8 +2628,7 @@ class AppLocalizationsAr extends AppLocalizations {
   String get copNoDataTitle => 'مفيش بيانات من العربية لسه';
 
   @override
-  String get copNoDataBody =>
-      'وصّل فيشة الفحص واقرا الأعطال والبيانات الحية الأول. المساعد الذكي بيحلل قراءات حقيقية بس - مش هيخمن تشخيص من الهوا.';
+  String get copNoDataBody => 'وصّل فيشة الفحص واقرا الأعطال والبيانات الحية الأول. المساعد الذكي بيحلل قراءات حقيقية بس - مش هيخمن تشخيص من الهوا.';
 
   @override
   String copRoadmap(int count) {
