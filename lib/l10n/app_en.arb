@@ -1553,5 +1553,28 @@
       }
     }
   },
-  "vatLabel": "VAT"
+  "vatLabel": "VAT",
+  "navScan": "Scan",
+  "navWorkshop": "Workshop",
+  "navServiceAnalyze": "Service",
+  "navToolsHub": "Tools",
+  "activeJobLabel": "Active Job",
+  "noActiveJobSelect": "No active job — tap to pick or create",
+  "attachPreScan": "Save Pre-Scan",
+  "attachPostScan": "Save Post-Scan",
+  "openJobsKpi": "Open Jobs",
+  "unpaidBalanceKpi": "Balance Due",
+  "remindersDueKpi": "Service Due",
+  "segJobCards": "Job Cards",
+  "segInspections": "Inspections",
+  "segDispatch": "Dispatch",
+  "verifiedResetsSection": "Service Resets & Brand Modules",
+  "deepAnalyzersSection": "Network & Deep Analyzers",
+  "referenceAiSection": "Reference Manuals & AI",
+  "workshopDeskSection": "Workshop Desk & LAN Sync",
+  "adapterBusSection": "Adapter & Bus Evidence",
+  "extraFieldToolsSection": "Extra Field Tools",
+  "testingInProgress": "Full Diagnostic Test Running...",
+  "startFullTest": "START FULL VEHICLE HEALTH TEST",
+  "overallHealthIndex": "OVERALL HEALTH INDEX"
 }

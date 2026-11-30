@@ -5026,6 +5026,144 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'VAT'**
   String get vatLabel;
+
+  /// No description provided for @navScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan'**
+  String get navScan;
+
+  /// No description provided for @navWorkshop.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop'**
+  String get navWorkshop;
+
+  /// No description provided for @navServiceAnalyze.
+  ///
+  /// In en, this message translates to:
+  /// **'Service'**
+  String get navServiceAnalyze;
+
+  /// No description provided for @navToolsHub.
+  ///
+  /// In en, this message translates to:
+  /// **'Tools'**
+  String get navToolsHub;
+
+  /// No description provided for @activeJobLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Active Job'**
+  String get activeJobLabel;
+
+  /// No description provided for @noActiveJobSelect.
+  ///
+  /// In en, this message translates to:
+  /// **'No active job — tap to pick or create'**
+  String get noActiveJobSelect;
+
+  /// No description provided for @attachPreScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Pre-Scan'**
+  String get attachPreScan;
+
+  /// No description provided for @attachPostScan.
+  ///
+  /// In en, this message translates to:
+  /// **'Save Post-Scan'**
+  String get attachPostScan;
+
+  /// No description provided for @openJobsKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Open Jobs'**
+  String get openJobsKpi;
+
+  /// No description provided for @unpaidBalanceKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Balance Due'**
+  String get unpaidBalanceKpi;
+
+  /// No description provided for @remindersDueKpi.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Due'**
+  String get remindersDueKpi;
+
+  /// No description provided for @segJobCards.
+  ///
+  /// In en, this message translates to:
+  /// **'Job Cards'**
+  String get segJobCards;
+
+  /// No description provided for @segInspections.
+  ///
+  /// In en, this message translates to:
+  /// **'Inspections'**
+  String get segInspections;
+
+  /// No description provided for @segDispatch.
+  ///
+  /// In en, this message translates to:
+  /// **'Dispatch'**
+  String get segDispatch;
+
+  /// No description provided for @verifiedResetsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Service Resets & Brand Modules'**
+  String get verifiedResetsSection;
+
+  /// No description provided for @deepAnalyzersSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Network & Deep Analyzers'**
+  String get deepAnalyzersSection;
+
+  /// No description provided for @referenceAiSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Reference Manuals & AI'**
+  String get referenceAiSection;
+
+  /// No description provided for @workshopDeskSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Workshop Desk & LAN Sync'**
+  String get workshopDeskSection;
+
+  /// No description provided for @adapterBusSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Adapter & Bus Evidence'**
+  String get adapterBusSection;
+
+  /// No description provided for @extraFieldToolsSection.
+  ///
+  /// In en, this message translates to:
+  /// **'Extra Field Tools'**
+  String get extraFieldToolsSection;
+
+  /// No description provided for @testingInProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'Full Diagnostic Test Running...'**
+  String get testingInProgress;
+
+  /// No description provided for @startFullTest.
+  ///
+  /// In en, this message translates to:
+  /// **'START FULL VEHICLE HEALTH TEST'**
+  String get startFullTest;
+
+  /// No description provided for @overallHealthIndex.
+  ///
+  /// In en, this message translates to:
+  /// **'OVERALL HEALTH INDEX'**
+  String get overallHealthIndex;
 }
 
 class _AppLocalizationsDelegate extends LocalizationsDelegate<AppLocalizations> {

@@ -2697,4 +2697,73 @@ class AppLocalizationsAr extends AppLocalizations {
 
   @override
   String get vatLabel => 'الضريبة';
+
+  @override
+  String get navScan => 'الفحص';
+
+  @override
+  String get navWorkshop => 'الورشة';
+
+  @override
+  String get navServiceAnalyze => 'الصيانة';
+
+  @override
+  String get navToolsHub => 'الأدوات';
+
+  @override
+  String get activeJobLabel => 'كارت نشط';
+
+  @override
+  String get noActiveJobSelect => 'لا يوجد كارت نشط — اضغط للربط';
+
+  @override
+  String get attachPreScan => 'حفظ فحص مبدئي';
+
+  @override
+  String get attachPostScan => 'فحص بعد الإصلاح';
+
+  @override
+  String get openJobsKpi => 'كروت مفتوحة';
+
+  @override
+  String get unpaidBalanceKpi => 'متبقي تحصيل';
+
+  @override
+  String get remindersDueKpi => 'تذكيرات صيانة';
+
+  @override
+  String get segJobCards => 'كروت الشغل';
+
+  @override
+  String get segInspections => 'الفحوصات';
+
+  @override
+  String get segDispatch => 'العملاء';
+
+  @override
+  String get verifiedResetsSection => 'البرمجة ووحدات الماركات';
+
+  @override
+  String get deepAnalyzersSection => 'الشبكة والتحليل العميق';
+
+  @override
+  String get referenceAiSection => 'الموسوعة والمراجع والذكاء';
+
+  @override
+  String get workshopDeskSection => 'إدارة المركز وشبكة الورشة';
+
+  @override
+  String get adapterBusSection => 'أدوات الفيشة وسجلات البروتوكول';
+
+  @override
+  String get extraFieldToolsSection => 'أدوات ميدانية إضافية';
+
+  @override
+  String get testingInProgress => 'جاري الفحص الشامل لجميع الأنظمة...';
+
+  @override
+  String get startFullTest => 'ابدأ الفحص الشامل للسيارة';
+
+  @override
+  String get overallHealthIndex => 'مؤشر الصحة العامة للسيارة';
 }

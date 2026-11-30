@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'dart:io';
 import '../models/inspection_report.dart';
 import '../repositories/report_repository.dart';
+import '../repositories/workshop_store.dart';
 import '../../core/utils/app_logger.dart';
 
 /// سيرفر الورشة المحلي (Offline Workshop LAN Hub)
@@ -107,6 +108,8 @@ class WorkshopLanServer {
         await _serveWebDashboard(request);
       } else if (path == '/api/status' && request.method == 'GET') {
         await _handleApiStatus(request);
+      } else if (path == '/api/jobs' && request.method == 'GET') {
+        await _handleApiGetJobs(request);
       } else if (path == '/api/reports' && request.method == 'GET') {
         await _handleApiGetReports(request);
       } else if (path == '/api/reports' && request.method == 'POST') {
@@ -130,6 +133,7 @@ class WorkshopLanServer {
   /// HTML5 Web Dashboard
   Future<void> _serveWebDashboard(HttpRequest request) async {
     final reports = await ReportRepository().getReports();
+    final jobs = await WorkshopStore.jobs();
     final live = getLiveStatusCallback != null ? getLiveStatusCallback!() : <String, dynamic>{};
 
     final isConnected = live['isConnected'] ?? false;
@@ -254,7 +258,7 @@ class WorkshopLanServer {
   <div class="header">
     <div>
       <h1>🚗 AutoSpect | Offline LAN Hub Dashboard</h1>
-      <p style="color: var(--muted); margin: 5px 0 0 0; font-size: 14px;">Automotive Diagnostics Center | Phone & WhatsApp: +20 155 366 6635</p>
+      <p style="color: var(--muted); margin: 5px 0 0 0; font-size: 14px;">Bay-to-Reception Offline Workshop Sync</p>
     </div>
     <div class="badge-lan">LAN Connected: $serverUrl</div>
   </div>
@@ -278,7 +282,10 @@ class WorkshopLanServer {
     </div>
   </div>
 
-  <div class="section-title">📋 Saved Inspection Reports (${reports.length} Reports):</div>
+  <div class="section-title">🔧 Active Job Cards (${jobs.length})</div>
+  ${jobs.isEmpty ? '<div class="empty-msg">No job cards recorded yet.</div>' : '<table><thead><tr><th>Job ID</th><th>Customer</th><th>Vehicle</th><th>Plate</th><th>Total (EGP)</th><th>Balance</th></tr></thead><tbody>${jobs.map((j) => "<tr><td>${j.id.toUpperCase()}</td><td>${j.customer}</td><td>${j.vehicle}</td><td>${j.plate}</td><td>${j.total.toStringAsFixed(0)}</td><td>${j.balanceDue.toStringAsFixed(0)}</td></tr>").join()}</tbody></table>'}
+
+  <div class="section-title" style="margin-top: 24px;">📋 Saved Inspection Reports (${reports.length} Reports):</div>
 
   ${_buildReportsTableHtml(reports)}
 
@@ -429,6 +436,14 @@ class WorkshopLanServer {
     final reports = await ReportRepository().getReports();
     request.response.headers.contentType = ContentType.json;
     request.response.write(jsonEncode(reports.map((r) => r.toJson()).toList()));
+    await request.response.close();
+  }
+
+  /// REST API: جلب كروت الشغل المفتوحة والمحفوظة JSON
+  Future<void> _handleApiGetJobs(HttpRequest request) async {
+    final jobs = await WorkshopStore.jobs();
+    request.response.headers.contentType = ContentType.json;
+    request.response.write(jsonEncode(jobs.map((j) => j.toJson()).toList()));
     await request.response.close();
   }
 

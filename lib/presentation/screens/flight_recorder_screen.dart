@@ -233,6 +233,8 @@ class _FlightRecorderScreenState extends State<FlightRecorderScreen> {
 
   void _openScrubberModal(FlightRecordingSession session, FlightRecorderService recorder) {
     final l10n = AppLocalizations.of(context);
+    final isAr = l10n.localeName == 'ar';
+    final markers = session.anomalyMarkers();
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -241,7 +243,7 @@ class _FlightRecorderScreenState extends State<FlightRecorderScreen> {
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
       builder: (ctx) {
-        double currentPositionMs = 0.0;
+        double currentPositionMs = markers.isNotEmpty ? markers.first.timestampMs.toDouble() : 0.0;
         return StatefulBuilder(
           builder: (ctx, setModalState) {
             final frame = recorder.getFrameAtTimestamp(session, currentPositionMs.toInt()) ??
@@ -249,7 +251,7 @@ class _FlightRecorderScreenState extends State<FlightRecorderScreen> {
 
             return Container(
               padding: const EdgeInsets.all(20),
-              height: 480,
+              height: markers.isNotEmpty ? 530 : 480,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -272,6 +274,30 @@ class _FlightRecorderScreenState extends State<FlightRecorderScreen> {
                       ),
                     ],
                   ),
+                  if (markers.isNotEmpty) ...[
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      height: 36,
+                      child: ListView.separated(
+                        scrollDirection: Axis.horizontal,
+                        itemCount: markers.length,
+                        separatorBuilder: (_, __) => const SizedBox(width: 6),
+                        itemBuilder: (_, idx) {
+                          final m = markers[idx];
+                          return ActionChip(
+                            avatar: const Icon(Icons.warning_amber_rounded, size: 15, color: AppColors.warningOrange),
+                            label: Text(
+                              '${(m.timestampMs / 1000).toStringAsFixed(1)}s: ${isAr ? m.labelAr : m.labelEn}',
+                              style: const TextStyle(fontSize: 11),
+                            ),
+                            onPressed: () {
+                              setModalState(() => currentPositionMs = m.timestampMs.toDouble());
+                            },
+                          );
+                        },
+                      ),
+                    ),
+                  ],
                   const SizedBox(height: 10),
                   Slider(
                     value: currentPositionMs.clamp(0.0, session.durationMs.toDouble()),

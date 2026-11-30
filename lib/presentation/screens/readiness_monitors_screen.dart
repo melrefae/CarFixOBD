@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_strings_en.dart';
 import '../../data/models/readiness_monitors.dart';
+import '../../domain/analyzers/drive_cycle_guide.dart';
 import '../providers/obd_state.dart';
 
 /// I/M Readiness Monitors screen (OBD-II Mode 01 PID 01)
@@ -159,9 +159,62 @@ class _ReadinessMonitorsScreenState extends State<ReadinessMonitorsScreen> {
                       const SizedBox(height: 10),
 
                       ...rm.monitors.map((m) => _buildMonitorCard(m)),
+                      if (incompleteCount > 0) ...[
+                        const SizedBox(height: 16),
+                        _buildDriveCycleSection(
+                          context,
+                          rm.monitors.where((m) => m.isAvailable && !m.isComplete).map((m) => m.name),
+                          state.isArabic,
+                        ),
+                      ],
                     ],
                   ),
                 ),
+    );
+  }
+
+  Widget _buildDriveCycleSection(BuildContext context, Iterable<String> incompleteNames, bool isAr) {
+    final guides = DriveCycleGuide.forIncompleteNames(incompleteNames);
+    if (guides.isEmpty) return const SizedBox.shrink();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          isAr ? 'خطوات إتمام الفحص غير المكتمل (دورة القيادة)' : 'How to Complete Pending Monitors (Drive Cycle)',
+          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14, color: AppColors.accentCyan),
+        ),
+        const SizedBox(height: 8),
+        for (final g in guides)
+          Card(
+            margin: const EdgeInsets.only(bottom: 8),
+            child: Padding(
+              padding: const EdgeInsets.all(12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Row(
+                    children: [
+                      const Icon(Icons.directions_car, size: 16, color: AppColors.primaryYellow),
+                      const SizedBox(width: 6),
+                      Expanded(
+                        child: Text(
+                          isAr ? g.titleAr : g.titleEn,
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.textWhite),
+                        ),
+                      ),
+                    ],
+                  ),
+                  const SizedBox(height: 6),
+                  for (final step in (isAr ? g.stepsAr : g.stepsEn))
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 3),
+                      child: Text('• $step', style: const TextStyle(fontSize: 11.5, color: AppColors.textMuted, height: 1.35)),
+                    ),
+                ],
+              ),
+            ),
+          ),
+      ],
     );
   }
 

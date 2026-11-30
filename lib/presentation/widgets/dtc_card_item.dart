@@ -1,6 +1,9 @@
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import '../../core/constants/app_colors.dart';
 import '../../data/models/dtc_model.dart';
+import '../providers/obd_state.dart';
+import '../screens/job_cards_screen.dart';
 import 'dtc_repair_guide_modal.dart';
 import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 
@@ -180,19 +183,57 @@ class _DtcCardItemState extends State<DtcCardItem> {
                   ),
                 ),
                 const SizedBox(height: 10),
-                SizedBox(
-                  width: double.infinity,
-                  child: OutlinedButton.icon(
-                    style: OutlinedButton.styleFrom(
-                      foregroundColor: AppColors.primaryYellow,
-                      side: const BorderSide(color: AppColors.primaryYellow, width: 1.0),
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton.icon(
+                        style: OutlinedButton.styleFrom(
+                          foregroundColor: AppColors.primaryYellow,
+                          side: const BorderSide(color: AppColors.primaryYellow, width: 1.0),
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.menu_book_rounded, size: 16),
+                        label: Text(l10n.encViewGuide, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
+                        onPressed: () => DtcRepairGuideModal.show(context, dtc.code),
+                      ),
                     ),
-                    icon: const Icon(Icons.menu_book_rounded, size: 16),
-                    label: Text(l10n.encViewGuide, style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12)),
-                    onPressed: () => DtcRepairGuideModal.show(context, dtc.code),
-                  ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: ElevatedButton.icon(
+                        style: ElevatedButton.styleFrom(
+                          backgroundColor: AppColors.successGreen,
+                          foregroundColor: Colors.black,
+                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(8)),
+                        ),
+                        icon: const Icon(Icons.add_task, size: 16),
+                        label: Text(
+                          isAr ? 'إضافة لكارت الشغل' : 'Add to Job Card',
+                          style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                        ),
+                        onPressed: () async {
+                          ObdState? state;
+                          try {
+                            state = Provider.of<ObdState>(context, listen: false);
+                          } catch (_) {}
+                          if (state == null) return;
+                          final job = await state.addDtcToActiveOrNewJob(dtc);
+                          if (context.mounted) {
+                            ScaffoldMessenger.of(context).showSnackBar(
+                              SnackBar(
+                                content: Text(isAr ? 'تمت إضافة ${dtc.code} لكارت #${job.id.toUpperCase()}' : 'Added ${dtc.code} to Job #${job.id.toUpperCase()}'),
+                                action: SnackBarAction(
+                                  label: isAr ? 'فتح' : 'Open',
+                                  onPressed: () => Navigator.push(context, MaterialPageRoute(builder: (_) => JobCardEditScreen(job: job))),
+                                ),
+                              ),
+                            );
+                          }
+                        },
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ],

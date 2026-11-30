@@ -2,7 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import '../models/inspection_report.dart';
 import '../models/workshop_records.dart';
+import 'workshop_database.dart';
 import 'workshop_profile.dart';
 import 'workshop_store.dart';
 
@@ -14,8 +16,8 @@ class BackupResult {
 }
 
 /// Export / import of the workshop's own saved data (inspections with their PDFs, job cards,
-/// workshop identity and logo) as one JSON file. Import merges: records whose id already
-/// exists on the phone are kept as they are and counted as skipped.
+/// catalog items, service reminders, saved reports, workshop identity and logo) as one JSON file.
+/// Import merges: records whose id already exists on the phone are kept and counted as skipped.
 class WorkshopBackup {
   static const format = 'autospect-backup';
   static const version = 1;
@@ -23,6 +25,9 @@ class WorkshopBackup {
   static Future<Map<String, dynamic>> buildJson() async {
     final insp = await WorkshopStore.inspections();
     final jobs = await WorkshopStore.jobs();
+    final catalog = await WorkshopStore.catalog();
+    final reminders = await WorkshopStore.reminders();
+    final reports = await WorkshopDatabase.savedReports();
     final prof = await WorkshopProfile.load();
     final p = await SharedPreferences.getInstance();
     final recs = <Map<String, dynamic>>[];
@@ -48,6 +53,9 @@ class WorkshopBackup {
       },
       'inspections': recs,
       'jobs': jobs.map((j) => j.toJson()).toList(),
+      'catalog': catalog.map((c) => c.toJson()).toList(),
+      'reminders': reminders.map((rem) => rem.toJson()).toList(),
+      'reports': reports.map((rep) => rep.toJson()).toList(),
     };
   }
 
@@ -77,7 +85,10 @@ class WorkshopBackup {
     for (final e in (raw['inspections'] ?? const []) as List) {
       final m = Map<String, dynamic>.from(e as Map);
       final id = m['id'] as String;
-      if (haveI.contains(id)) { skipped++; continue; }
+      if (haveI.contains(id)) {
+        skipped++;
+        continue;
+      }
       String? pdfPath;
       final b64 = m.remove('pdfBase64') as String?;
       if (b64 != null) pdfPath = await WorkshopStore.savePdf(id, base64Decode(b64));
@@ -87,10 +98,50 @@ class WorkshopBackup {
     }
     for (final e in (raw['jobs'] ?? const []) as List) {
       final j = JobCard.fromJson(Map<String, dynamic>.from(e as Map));
-      if (haveJ.contains(j.id)) { skipped++; continue; }
+      if (haveJ.contains(j.id)) {
+        skipped++;
+        continue;
+      }
       await WorkshopStore.saveJob(j);
       nj++;
     }
+
+    if (raw['catalog'] is List) {
+      final haveC = (await WorkshopStore.catalog()).map((c) => c.id).toSet();
+      for (final e in raw['catalog'] as List) {
+        try {
+          final item = ServiceCatalogItem.fromJson(Map<String, dynamic>.from(e as Map));
+          if (item.id.isNotEmpty && !haveC.contains(item.id)) {
+            await WorkshopStore.saveCatalogItem(item);
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (raw['reminders'] is List) {
+      final haveR = (await WorkshopStore.reminders()).map((rem) => rem.id).toSet();
+      for (final e in raw['reminders'] as List) {
+        try {
+          final rem = ServiceReminder.fromJson(Map<String, dynamic>.from(e as Map));
+          if (rem.id.isNotEmpty && !haveR.contains(rem.id)) {
+            await WorkshopStore.saveReminder(rem);
+          }
+        } catch (_) {}
+      }
+    }
+
+    if (raw['reports'] is List) {
+      final haveRep = (await WorkshopDatabase.savedReports()).map((r) => r.id).toSet();
+      for (final e in raw['reports'] as List) {
+        try {
+          final rep = InspectionReport.fromJson(Map<String, dynamic>.from(e as Map));
+          if (rep.id.isNotEmpty && !haveRep.contains(rep.id)) {
+            await WorkshopDatabase.saveReport(rep);
+          }
+        } catch (_) {}
+      }
+    }
+
     final pr = raw['profile'];
     if (restoreProfile && pr is Map) {
       final p = await SharedPreferences.getInstance();
@@ -98,6 +149,7 @@ class WorkshopBackup {
       Future<void> fill(String key, String? v) async {
         if ((p.getString(key) ?? '').trim().isEmpty && v != null && v.isNotEmpty) await p.setString(key, v);
       }
+
       await fill('workshop_name', pr['name'] as String?);
       await fill('workshop_phone', pr['phone'] as String?);
       await fill('workshop_address', pr['address'] as String?);

@@ -20,7 +20,9 @@ import '../../data/repositories/obd_repository.dart';
 import '../../data/repositories/dtc_repository.dart';
 import '../../data/repositories/vehicle_repository.dart';
 import '../../data/repositories/report_repository.dart';
+import '../../data/repositories/workshop_store.dart';
 import '../../data/models/dtc_model.dart';
+import '../../data/models/workshop_records.dart';
 import '../../data/models/sensor_pid.dart';
 import '../../data/models/vehicle_profile.dart';
 import '../../data/models/inspection_report.dart';
@@ -167,6 +169,11 @@ class ObdState extends ChangeNotifier {
 
   bool _isSunlightMode = false;
   bool _isArabic = false;
+  bool _workshopFocusMode = true;
+  JobCard? _activeJobCard;
+  int _openJobsCount = 0;
+  double _totalUnpaidBalance = 0.0;
+  int _dueRemindersCount = 0;
 
   List<SensorPid> get sensors => _sensors;
   List<DtcModel> get storedDtcs => _storedDtcs;
@@ -182,6 +189,11 @@ class ObdState extends ChangeNotifier {
   Elm327Driver? get driver => _driver;
   bool get isSunlightMode => _isSunlightMode;
   bool get isArabic => _isArabic;
+  bool get workshopFocusMode => _workshopFocusMode;
+  JobCard? get activeJobCard => _activeJobCard;
+  int get openJobsCount => _openJobsCount;
+  double get totalUnpaidBalance => _totalUnpaidBalance;
+  int get dueRemindersCount => _dueRemindersCount;
 
   String get activeProtocolName => _activeProtocol;
   Future<void> readDtcs() => scanTroubleCodes();
@@ -280,6 +292,127 @@ class ObdState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> setWorkshopFocusMode(bool enabled) async {
+    _workshopFocusMode = enabled;
+    notifyListeners();
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('workshop_focus_mode', enabled);
+    } catch (_) {}
+  }
+
+  Future<void> toggleWorkshopFocusMode() => setWorkshopFocusMode(!_workshopFocusMode);
+
+  void setActiveJobCard(JobCard? job) {
+    _activeJobCard = job;
+    notifyListeners();
+  }
+
+  Future<void> refreshWorkshopMetrics() async {
+    try {
+      final jobs = await WorkshopStore.jobs();
+      final reminders = await WorkshopStore.reminders();
+      _openJobsCount = jobs.where((j) => j.status != JobStatus.delivered).length;
+      _totalUnpaidBalance = jobs
+          .where((j) => j.status != JobStatus.quote)
+          .fold(0.0, (sum, j) => sum + j.balanceDue);
+      _dueRemindersCount = reminders.where((r) => !r.completed && r.isDueSoon).length;
+      if (_activeJobCard != null) {
+        final match = jobs.where((j) => j.id == _activeJobCard!.id).firstOrNull;
+        _activeJobCard = match;
+      } else {
+        await autoLinkActiveJobFromVin(notify: false);
+      }
+      notifyListeners();
+    } catch (_) {}
+  }
+
+  Future<void> autoLinkActiveJobFromVin({bool notify = true}) async {
+    if (_activeJobCard != null) return;
+    final vin = _currentVin;
+    if (vin.isEmpty || vin == 'N/A') return;
+    final matched = await WorkshopStore.activeJobForVehicle(vin: vin);
+    if (matched != null) {
+      _activeJobCard = matched;
+      if (notify) notifyListeners();
+    }
+  }
+
+  ScanSnapshot captureCurrentScanSnapshot({String note = ''}) {
+    final ready = _readinessMonitors?.monitors.where((m) => m.isAvailable && m.isComplete).length ?? 0;
+    final incomplete = _readinessMonitors?.monitors.where((m) => m.isAvailable && !m.isComplete).length ?? 0;
+    final ff = _freezeFrame;
+    final ffStr = ff != null && ff.dtcCode.isNotEmpty && ff.dtcCode != 'No DTC Recorded'
+        ? '${ff.dtcCode} @ ${ff.engineRpm.toInt()} RPM, ${ff.coolantTemp.toInt()} C, ${ff.vehicleSpeed.toInt()} km/h'
+        : '';
+    return ScanSnapshot(
+      timestamp: DateTime.now(),
+      vin: _currentVin == 'N/A' ? '' : _currentVin,
+      dtcs: _storedDtcs.map((d) => d.code).toList(),
+      milOn: _isMilOn,
+      batteryVoltage: isConnected ? _batteryVoltage : null,
+      readinessReady: ready,
+      readinessIncomplete: incomplete,
+      freezeFrameSummary: ffStr,
+      note: note,
+    );
+  }
+
+  JobCard _buildBayJobFromVehicle() {
+    final vehicleName = selectedVehicle != null
+        ? '${selectedVehicle!.make} ${selectedVehicle!.model}'.trim()
+        : (_detectedVehicleInfo?.displaySummary ?? '');
+    return JobCard(
+      id: WorkshopStore.newId(),
+      vin: _currentVin == 'N/A' ? '' : _currentVin,
+      vehicle: vehicleName,
+      complaint: _storedDtcs.map((d) => '${d.code}: ${d.title}').join('\n'),
+    );
+  }
+
+  Future<JobCard> attachScanToActiveOrNewJob({required bool isPostScan, String note = ''}) async {
+    final snap = captureCurrentScanSnapshot(note: note);
+    final job = _activeJobCard != null
+        ? JobCard.fromJson(_activeJobCard!.toJson())
+        : _buildBayJobFromVehicle();
+    if (job.vin.isEmpty && snap.vin.isNotEmpty) {
+      job.vin = snap.vin;
+    }
+    if (isPostScan) {
+      job.postScan = snap;
+      if (snap.dtcs.isEmpty && !snap.milOn && job.status == JobStatus.inProgress) {
+        job.status = JobStatus.done;
+      }
+    } else {
+      job.preScan = snap;
+      if (job.complaint.trim().isEmpty && snap.dtcs.isNotEmpty) {
+        job.complaint = _storedDtcs.map((d) => '${d.code}: ${d.title}').join('\n');
+      }
+    }
+    await WorkshopStore.saveJob(job);
+    _activeJobCard = job;
+    await refreshWorkshopMetrics();
+    return job;
+  }
+
+  Future<JobCard> addDtcToActiveOrNewJob(DtcModel dtc) async {
+    final job = _activeJobCard != null
+        ? JobCard.fromJson(_activeJobCard!.toJson())
+        : _buildBayJobFromVehicle();
+    if (job.vin.isEmpty && _currentVin != 'N/A') {
+      job.vin = _currentVin;
+    }
+    final title = isArabic && dtc.titleAr.isNotEmpty ? dtc.titleAr : dtc.title;
+    final line = '${dtc.code}: $title';
+    if (!job.complaint.contains(dtc.code)) {
+      job.complaint = job.complaint.trim().isEmpty ? line : '${job.complaint.trim()}\n$line';
+    }
+    await WorkshopStore.saveJob(job);
+    _activeJobCard = job;
+    await refreshWorkshopMetrics();
+    return job;
+  }
+
   void clearSafetyAlarms() {
     SafetyAlarmService().clearAlarms();
     notifyListeners();
@@ -310,6 +443,7 @@ class ObdState extends ChangeNotifier {
     await vehicleRepo.loadProfiles();
     await reportRepo.loadReports();
     await _loadSavedAdapterPreferences();
+    await refreshWorkshopMetrics();
     notifyListeners();
 
     // Automatically attempt background reconnection if enabled and saved adapter exists
@@ -337,6 +471,7 @@ class ObdState extends ChangeNotifier {
     try {
       final prefs = await SharedPreferences.getInstance();
       _protocolOverride = prefs.getInt('protocol_override') ?? 0;
+      _workshopFocusMode = prefs.getBool('workshop_focus_mode') ?? true;
       _isAutoConnectEnabled = prefs.getBool(_prefAutoConnectKey) ?? true;
       _lastSavedAdapterType = prefs.getString(_prefAdapterTypeKey);
       _lastSavedAdapterTarget = prefs.getString(_prefAdapterTargetKey);
@@ -1282,6 +1417,7 @@ class ObdState extends ChangeNotifier {
       if (!_isVehicleAutoDetected) {
         await autoDetectVehicleFromEcu();
       }
+      await autoLinkActiveJobFromVin(notify: false);
       await scanTroubleCodes();
     } finally {
       _isScanning = false;

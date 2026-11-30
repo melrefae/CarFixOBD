@@ -317,6 +317,49 @@ class _QuickScanScreenState extends State<QuickScanScreen> {
                 );
               },
             ),
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.assignment_late_outlined, size: 18),
+                    label: Text(
+                      isAr ? 'تسجيل فحص مبدئي (Pre)' : 'Save Pre-Scan',
+                      style: const TextStyle(fontSize: 12),
+                    ),
+                    onPressed: () async {
+                      final job = await state.attachScanToActiveOrNewJob(isPostScan: false, note: _notesController.text.trim());
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(content: Text(isAr ? 'تم ربط الفحص المبدئي بكارت الشغل #${job.id.toUpperCase()}' : 'Pre-Scan attached to Job #${job.id.toUpperCase()}')),
+                        );
+                      }
+                    },
+                  ),
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: OutlinedButton.icon(
+                    icon: const Icon(Icons.verified_outlined, size: 18, color: AppColors.successGreen),
+                    label: Text(
+                      isAr ? 'فحص تسليم بعد الإصلاح (Post)' : 'Save Post-Scan',
+                      style: const TextStyle(fontSize: 12, color: AppColors.successGreen),
+                    ),
+                    onPressed: () async {
+                      final job = await state.attachScanToActiveOrNewJob(isPostScan: true, note: _notesController.text.trim());
+                      if (context.mounted) {
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            backgroundColor: AppColors.successGreen,
+                            content: Text(isAr ? 'تم تسجيل فحص بعد الإصلاح بكارت #${job.id.toUpperCase()}' : 'Post-Scan saved to Job #${job.id.toUpperCase()}'),
+                          ),
+                        );
+                      }
+                    },
+                  ),
+                ),
+              ],
+            ),
           ],
         ),
       ),

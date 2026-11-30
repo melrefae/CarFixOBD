@@ -2697,4 +2697,73 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get vatLabel => 'VAT';
+
+  @override
+  String get navScan => 'Scan';
+
+  @override
+  String get navWorkshop => 'Workshop';
+
+  @override
+  String get navServiceAnalyze => 'Service';
+
+  @override
+  String get navToolsHub => 'Tools';
+
+  @override
+  String get activeJobLabel => 'Active Job';
+
+  @override
+  String get noActiveJobSelect => 'No active job — tap to pick or create';
+
+  @override
+  String get attachPreScan => 'Save Pre-Scan';
+
+  @override
+  String get attachPostScan => 'Save Post-Scan';
+
+  @override
+  String get openJobsKpi => 'Open Jobs';
+
+  @override
+  String get unpaidBalanceKpi => 'Balance Due';
+
+  @override
+  String get remindersDueKpi => 'Service Due';
+
+  @override
+  String get segJobCards => 'Job Cards';
+
+  @override
+  String get segInspections => 'Inspections';
+
+  @override
+  String get segDispatch => 'Dispatch';
+
+  @override
+  String get verifiedResetsSection => 'Service Resets & Brand Modules';
+
+  @override
+  String get deepAnalyzersSection => 'Network & Deep Analyzers';
+
+  @override
+  String get referenceAiSection => 'Reference Manuals & AI';
+
+  @override
+  String get workshopDeskSection => 'Workshop Desk & LAN Sync';
+
+  @override
+  String get adapterBusSection => 'Adapter & Bus Evidence';
+
+  @override
+  String get extraFieldToolsSection => 'Extra Field Tools';
+
+  @override
+  String get testingInProgress => 'Full Diagnostic Test Running...';
+
+  @override
+  String get startFullTest => 'START FULL VEHICLE HEALTH TEST';
+
+  @override
+  String get overallHealthIndex => 'OVERALL HEALTH INDEX';
 }

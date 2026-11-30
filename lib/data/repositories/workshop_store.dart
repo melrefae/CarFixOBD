@@ -3,50 +3,24 @@ import 'dart:io';
 import 'package:path_provider/path_provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../models/workshop_records.dart';
+import 'workshop_database.dart';
 
-/// Local storage for saved inspections, the wizard draft and job cards.
-/// Data stays on the phone (SharedPreferences JSON plus PDF files in app documents).
+/// Local storage for saved inspections, wizard draft, job cards, parts catalog, and reminders.
+/// Backed by indexed SQLite ([WorkshopDatabase]) on device with PDF files in app documents.
 class WorkshopStore {
-  static const _kInspections = 'ws_inspections_v1';
-  static const _kJobs = 'ws_jobcards_v1';
   static const _kDraft = 'ws_wizard_draft_v1';
 
-  static Future<List<InspectionRecord>> inspections() async {
-    final p = await SharedPreferences.getInstance();
-    final raw = p.getStringList(_kInspections) ?? const [];
-    final out = <InspectionRecord>[];
-    for (final s in raw) {
-      try {
-        out.add(InspectionRecord.fromJson(jsonDecode(s) as Map<String, dynamic>));
-      } catch (_) {}
-    }
-    out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return out;
-  }
+  static Future<List<InspectionRecord>> inspections() => WorkshopDatabase.inspections();
 
-  static Future<void> saveInspection(InspectionRecord r) async {
-    final p = await SharedPreferences.getInstance();
-    final raw = List<String>.from(p.getStringList(_kInspections) ?? const []);
-    raw.removeWhere((s) {
-      try { return (jsonDecode(s) as Map)['id'] == r.id; } catch (_) { return false; }
-    });
-    raw.add(jsonEncode(r.toJson()));
-    await p.setStringList(_kInspections, raw);
-  }
+  static Future<void> saveInspection(InspectionRecord r) => WorkshopDatabase.saveInspection(r);
 
   static Future<void> deleteInspection(String id) async {
-    final p = await SharedPreferences.getInstance();
-    final raw = List<String>.from(p.getStringList(_kInspections) ?? const []);
-    String? pdf;
-    raw.removeWhere((s) {
+    final pdf = await WorkshopDatabase.deleteInspection(id);
+    if (pdf != null) {
       try {
-        final m = jsonDecode(s) as Map;
-        if (m['id'] == id) { pdf = m['pdfPath'] as String?; return true; }
+        await File(pdf).delete();
       } catch (_) {}
-      return false;
-    });
-    await p.setStringList(_kInspections, raw);
-    if (pdf != null) { try { await File(pdf!).delete(); } catch (_) {} }
+    }
   }
 
   static Future<String> savePdf(String id, List<int> bytes) async {
@@ -63,7 +37,11 @@ class WorkshopStore {
     final p = await SharedPreferences.getInstance();
     final s = p.getString(_kDraft);
     if (s == null) return null;
-    try { return jsonDecode(s) as Map<String, dynamic>; } catch (_) { return null; }
+    try {
+      return jsonDecode(s) as Map<String, dynamic>;
+    } catch (_) {
+      return null;
+    }
   }
 
   static Future<void> saveDraft(Map<String, dynamic> d) async =>
@@ -72,34 +50,44 @@ class WorkshopStore {
   static Future<void> clearDraft() async => (await SharedPreferences.getInstance()).remove(_kDraft);
 
   // ---- job cards ----
-  static Future<List<JobCard>> jobs() async {
-    final p = await SharedPreferences.getInstance();
-    final out = <JobCard>[];
-    for (final s in p.getStringList(_kJobs) ?? const <String>[]) {
-      try { out.add(JobCard.fromJson(jsonDecode(s) as Map<String, dynamic>)); } catch (_) {}
+  static Future<List<JobCard>> jobs() => WorkshopDatabase.jobs();
+
+  static Future<void> saveJob(JobCard j) => WorkshopDatabase.saveJob(j);
+
+  static Future<void> deleteJob(String id) => WorkshopDatabase.deleteJob(id);
+
+  /// Finds the most recent non-delivered job card matching VIN first, then plate.
+  static Future<JobCard?> activeJobForVehicle({String? vin, String? plate}) async {
+    final all = await jobs();
+    final normVin = (vin ?? '').trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    final normPlate = (plate ?? '').trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+    final hasVin = normVin.isNotEmpty && normVin != 'N/A' && normVin != 'UNKNOWN';
+    final hasPlate = normPlate.isNotEmpty;
+    if (!hasVin && !hasPlate) return null;
+
+    for (final j in all) {
+      if (j.status == JobStatus.delivered) continue;
+      final jv = j.vin.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+      final jp = j.plate.trim().toUpperCase().replaceAll(RegExp(r'\s+'), '');
+      if (hasVin && jv == normVin) return j;
+      if (hasPlate && jp == normPlate) return j;
     }
-    out.sort((a, b) => b.createdAt.compareTo(a.createdAt));
-    return out;
+    return null;
   }
 
-  static Future<void> saveJob(JobCard j) async {
-    final p = await SharedPreferences.getInstance();
-    final raw = List<String>.from(p.getStringList(_kJobs) ?? const []);
-    raw.removeWhere((s) {
-      try { return (jsonDecode(s) as Map)['id'] == j.id; } catch (_) { return false; }
-    });
-    raw.add(jsonEncode(j.toJson()));
-    await p.setStringList(_kJobs, raw);
-  }
+  // ---- parts & labour catalog ----
+  static Future<List<ServiceCatalogItem>> catalog() => WorkshopDatabase.catalog();
 
-  static Future<void> deleteJob(String id) async {
-    final p = await SharedPreferences.getInstance();
-    final raw = List<String>.from(p.getStringList(_kJobs) ?? const []);
-    raw.removeWhere((s) {
-      try { return (jsonDecode(s) as Map)['id'] == id; } catch (_) { return false; }
-    });
-    await p.setStringList(_kJobs, raw);
-  }
+  static Future<void> saveCatalogItem(ServiceCatalogItem item) => WorkshopDatabase.saveCatalogItem(item);
+
+  static Future<void> deleteCatalogItem(String id) => WorkshopDatabase.deleteCatalogItem(id);
+
+  // ---- service reminders ----
+  static Future<List<ServiceReminder>> reminders() => WorkshopDatabase.reminders();
+
+  static Future<void> saveReminder(ServiceReminder rem) => WorkshopDatabase.saveReminder(rem);
+
+  static Future<void> deleteReminder(String id) => WorkshopDatabase.deleteReminder(id);
 
   static String newId() => DateTime.now().microsecondsSinceEpoch.toRadixString(36);
 }

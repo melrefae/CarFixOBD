@@ -1,8 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_strings_en.dart';
 import '../providers/obd_state.dart';
 
 /// ECU calibration and module programming screen (OBD-II Mode 09)
@@ -26,11 +26,26 @@ class _EcuInfoScreenState extends State<EcuInfoScreen> {
   Widget build(BuildContext context) {
     final state = Provider.of<ObdState>(context);
     final details = state.ecuDetails;
+    final isAr = state.isArabic;
 
     return Scaffold(
       appBar: AppBar(
         title: Text(AppLocalizations.of(context).ecuInfo),
         actions: [
+          IconButton(
+            icon: const Icon(Icons.copy_all),
+            tooltip: isAr ? 'نسخ بيانات الكمبيوتر' : 'Copy ECU IDs',
+            onPressed: details.isEmpty
+                ? null
+                : () {
+                    final summary =
+                        'VIN: ${details['vin'] ?? state.currentVin}\nCAL ID: ${details['cal_id'] ?? '-'}\nCVN: ${details['cvn'] ?? '-'}\nProtocol: ${state.activeProtocol}';
+                    Clipboard.setData(ClipboardData(text: summary));
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      SnackBar(content: Text(isAr ? 'تم نسخ بيانات المعايرة' : 'Calibration ID & CVN copied')),
+                    );
+                  },
+          ),
           IconButton(
             icon: const Icon(Icons.refresh),
             tooltip: AppLocalizations.of(context).refreshEcuDetails,
@@ -44,8 +59,8 @@ class _EcuInfoScreenState extends State<EcuInfoScreen> {
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
                   const CircularProgressIndicator(color: AppColors.primaryYellow),
-                  SizedBox(height: 16),
-                  Text(AppLocalizations.of(context).ecuQuerying, style: TextStyle(color: AppColors.textWhite)),
+                  const SizedBox(height: 16),
+                  Text(AppLocalizations.of(context).ecuQuerying, style: const TextStyle(color: AppColors.textWhite)),
                 ],
               ),
             )

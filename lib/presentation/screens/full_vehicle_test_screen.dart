@@ -1,9 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:printing/printing.dart';
+import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_strings_ar.dart';
-import '../../core/localization/app_strings_en.dart';
 import '../../data/models/full_test_result.dart';
 import '../../domain/exporters/pdf_report_generator.dart';
 import '../providers/obd_state.dart';
@@ -68,11 +67,11 @@ class _FullVehicleTestScreenState extends State<FullVehicleTestScreen> {
 
     return Scaffold(
       appBar: AppBar(
-        title: Text(isAr ? AppStringsAr.fullVehicleTest : AppStrings.fullVehicleTest),
+        title: Text(AppLocalizations.of(context).fullVehicleTest),
         actions: [
           IconButton(
             icon: const Icon(Icons.history_edu),
-            tooltip: isAr ? AppStringsAr.inspectionReports : AppStrings.inspectionReports,
+            tooltip: AppLocalizations.of(context).inspectionReports,
             onPressed: () {
               Navigator.push(
                 context,
@@ -271,7 +270,7 @@ class _FullVehicleTestScreenState extends State<FullVehicleTestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isAr ? AppStringsAr.testingInProgress : AppStrings.testingInProgress,
+                        AppLocalizations.of(context).testingInProgress,
                         style: const TextStyle(
                           fontSize: 14,
                           fontWeight: FontWeight.bold,
@@ -341,13 +340,16 @@ class _FullVehicleTestScreenState extends State<FullVehicleTestScreen> {
               children: [
                 const Icon(Icons.speed, color: Colors.black, size: 26),
                 const SizedBox(width: 12),
-                Text(
-                  isAr ? AppStringsAr.startFullTest : AppStrings.startFullTest,
-                  style: const TextStyle(
-                    fontSize: 15,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 0.5,
-                    color: Colors.black,
+                Flexible(
+                  child: Text(
+                    AppLocalizations.of(context).startFullTest,
+                    style: const TextStyle(
+                      fontSize: 15,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 0.5,
+                      color: Colors.black,
+                    ),
+                    overflow: TextOverflow.ellipsis,
                   ),
                 ),
               ],
@@ -410,7 +412,7 @@ class _FullVehicleTestScreenState extends State<FullVehicleTestScreen> {
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
                       Text(
-                        isAr ? AppStringsAr.overallHealthIndex : AppStrings.overallHealthIndex,
+                        AppLocalizations.of(context).overallHealthIndex,
                         style: const TextStyle(fontSize: 12, color: AppColors.textMuted),
                       ),
                       const SizedBox(height: 4),

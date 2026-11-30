@@ -44,8 +44,51 @@ class JobCardPdfService {
         pw.SizedBox(height: 10),
         PA.t('Customer: ${j.customer.isEmpty ? "-" : j.customer}    Phone: ${j.phone.isEmpty ? "-" : j.phone}'),
         PA.t('Vehicle: ${j.vehicle.isEmpty ? "-" : j.vehicle}    Plate: ${j.plate.isEmpty ? "-" : j.plate}    Odometer: ${j.odometerKm.isEmpty ? "-" : "${j.odometerKm} km"}'),
+        if (j.vin.trim().isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 2), child: PA.t('VIN: ${j.vin.trim().toUpperCase()}')),
         if (j.complaint.trim().isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 6), child: PA.t('Complaint: ${j.complaint}')),
         if (j.findings.trim().isNotEmpty) pw.Padding(padding: const pw.EdgeInsets.only(top: 4), child: PA.t('Findings: ${j.findings}')),
+        if (j.preScan != null || j.postScan != null) ...[
+          pw.SizedBox(height: 8),
+          pw.Container(
+            padding: const pw.EdgeInsets.all(8),
+            decoration: pw.BoxDecoration(
+              border: pw.Border.all(color: PdfColors.blueGrey300),
+              borderRadius: const pw.BorderRadius.all(pw.Radius.circular(4)),
+            ),
+            child: pw.Column(
+              crossAxisAlignment: pw.CrossAxisAlignment.start,
+              children: [
+                pw.Text('PRE-SCAN vs POST-SCAN VERIFICATION', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 10, color: PdfColors.blueGrey800)),
+                if (j.preScan != null)
+                  PA.t(
+                    'Pre-Scan (${j.preScan!.timestamp.toIso8601String().substring(0, 16).replaceFirst("T", " ")}): '
+                    'DTCs: ${j.preScan!.dtcs.isEmpty ? "None" : j.preScan!.dtcs.join(", ")} | '
+                    'MIL: ${j.preScan!.milOn ? "ON" : "OFF"} | Readiness: ${j.preScan!.readinessReady} OK / ${j.preScan!.readinessIncomplete} Inc.',
+                    size: 9,
+                  ),
+                if (j.postScan != null)
+                  PA.t(
+                    'Post-Scan (${j.postScan!.timestamp.toIso8601String().substring(0, 16).replaceFirst("T", " ")}): '
+                    'DTCs: ${j.postScan!.dtcs.isEmpty ? "None" : j.postScan!.dtcs.join(", ")} | '
+                    'MIL: ${j.postScan!.milOn ? "ON" : "OFF"} | Readiness: ${j.postScan!.readinessReady} OK / ${j.postScan!.readinessIncomplete} Inc.',
+                    size: 9,
+                  ),
+                if (j.preVsPostDiff() != null) ...[
+                  if (j.preVsPostDiff()!.resolvedDtcs.isNotEmpty)
+                    PA.t('Resolved DTCs: ${j.preVsPostDiff()!.resolvedDtcs.join(", ")}', size: 9),
+                  if (j.preVsPostDiff()!.remainingDtcs.isNotEmpty)
+                    PA.t('Remaining DTCs: ${j.preVsPostDiff()!.remainingDtcs.join(", ")}', size: 9),
+                  PA.t(
+                    j.preVsPostDiff()!.remainingDtcs.isEmpty && !(j.postScan?.milOn ?? false)
+                        ? 'Verification Result: REPAIRED & VERIFIED CLEAN'
+                        : 'Verification Result: FOLLOW-UP REQUIRED',
+                    size: 9,
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
         pw.SizedBox(height: 10),
         pw.TableHelper.fromTextArray(
           headers: ['Description', 'Type', 'Qty', 'Unit (EGP)', 'Total (EGP)'],
@@ -68,8 +111,19 @@ class JobCardPdfService {
             if (j.vatPercent > 0) pw.Text('VAT ${_n(j.vatPercent)}%: ${money(j.vat)}', style: const pw.TextStyle(fontSize: 10)),
             pw.SizedBox(height: 4),
             pw.Text('TOTAL: ${money(j.total)}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 14)),
+            if (j.paidAmount > 0) ...[
+              pw.Text('Paid (${j.paymentMethod.toUpperCase()}): ${money(j.paidAmount)}', style: const pw.TextStyle(fontSize: 10)),
+              pw.Text('Balance Due: ${money(j.balanceDue)}', style: pw.TextStyle(fontWeight: pw.FontWeight.bold, fontSize: 11)),
+            ],
           ]),
         ),
+        if (j.approvalNote.trim().isNotEmpty || j.approvedAt != null) ...[
+          pw.SizedBox(height: 10),
+          PA.t(
+            'Customer Approval: ${j.approvedAt != null ? "${j.approvedAt!.toIso8601String().substring(0, 16).replaceFirst("T", " ")} - " : ""}${j.approvalNote}',
+            size: 9,
+          ),
+        ],
         pw.SizedBox(height: 24),
         pw.Text(invoice ? 'Thank you for choosing ${prof.name}.' : 'This quote is an estimate. Final price is confirmed after approval of the work.',
             style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),

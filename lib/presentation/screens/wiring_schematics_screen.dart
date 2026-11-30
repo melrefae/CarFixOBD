@@ -314,6 +314,36 @@ class _WiringSchematicsScreenState extends State<WiringSchematicsScreen> {
                 ),
               );
             }).toList(),
+            const SizedBox(height: 16),
+            Card(
+              color: AppColors.cardSurfaceHighlight,
+              child: Padding(
+                padding: const EdgeInsets.all(14),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        const Icon(Icons.electric_meter, size: 18, color: AppColors.accentCyan),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            isAr ? 'قيم مرجعية سريعة وفيشة OBD2 (16-Pin DLC)' : 'Workshop Baseline Specs & 16-Pin DLC Guide',
+                            style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: AppColors.accentCyan),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    _buildPinRow(isAr ? 'CAN High / Low (الطرف 6 و 14):' : 'CAN-H / CAN-L (Pin 6 & 14):', '60 Ω (Key OFF) • ~2.6V / 2.4V', AppColors.electricBlue),
+                    _buildPinRow(isAr ? 'أرضي + كهرباء (أطراف 4, 5, 16):' : 'GND / +12V (Pins 4, 5, 16):', '12.4–12.7V OFF • 13.6–14.6V Running', AppColors.successGreen),
+                    _buildPinRow(isAr ? 'خط K-Line / KWP (الطرف 7):' : 'K-Line ISO/KWP (Pin 7):', '~10.5–12.0V Idle', AppColors.primaryYellow),
+                    _buildPinRow(isAr ? 'تصحيح الوقود الطبيعي (STFT+LTFT):' : 'Healthy Fuel Trim (STFT + LTFT):', '-10% to +10% (Warm Idle)', AppColors.textWhite),
+                    _buildPinRow(isAr ? 'ثلاجة البنزين / حساس الشكمان:' : 'Warm O2 Upstream / Coolant:', '0.1–0.9V Swing • 85–102 °C', AppColors.textWhite),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),

@@ -4,7 +4,8 @@ import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:automotive_scanner/l10n/gen/app_localizations.dart';
 import '../../core/constants/app_colors.dart';
-import '../../core/localization/app_strings_en.dart';
+import '../../data/models/workshop_records.dart';
+import '../../data/repositories/workshop_store.dart';
 import '../../domain/services/safety_alarm_service.dart';
 import '../providers/obd_state.dart';
 import 'cloud_backup_screen.dart';
@@ -50,11 +51,11 @@ class _WorkshopSettingsScreenState extends State<WorkshopSettingsScreen> {
   Future<void> _loadSettings() async {
     final prefs = await SharedPreferences.getInstance();
     setState(() {
-      _nameController.text = prefs.getString('workshop_name') ?? AppStrings.defaultWorkshopName;
-      _phoneController.text = prefs.getString('workshop_phone') ?? AppStrings.defaultWorkshopPhone;
-      _addressController.text = prefs.getString('workshop_address') ?? AppStrings.defaultWorkshopAddress;
-      _engineerController.text = prefs.getString('workshop_engineer') ?? "Certified Diagnostic Engineer";
-      _feeController.text = prefs.getString('inspection_fee') ?? "300 EGP";
+      _nameController.text = prefs.getString('workshop_name') ?? "";
+      _phoneController.text = prefs.getString('workshop_phone') ?? "";
+      _addressController.text = prefs.getString('workshop_address') ?? "";
+      _engineerController.text = prefs.getString('workshop_engineer') ?? "";
+      _feeController.text = prefs.getString('inspection_fee') ?? "";
 
       _maxCoolant = prefs.getDouble('alarm_max_coolant') ?? 103.0;
       _minVoltage = prefs.getDouble('alarm_min_voltage') ?? 11.8;
@@ -295,6 +296,50 @@ class _WorkshopSettingsScreenState extends State<WorkshopSettingsScreen> {
 
             const SizedBox(height: 16),
 
+            // Workshop Focus Mode & Quick-Pick Price Book
+            Container(
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(
+                color: AppColors.cardSurface,
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: AppColors.cardBorder),
+              ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  Material(
+                    type: MaterialType.transparency,
+                    child: SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: Text(
+                        obdState.isArabic ? 'وضع تركيز الورشة (إخفاء المزايا الإضافية)' : 'Workshop Focus Mode',
+                        style: const TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                      subtitle: Text(
+                        obdState.isArabic
+                            ? 'يُظهر شاشات الفحص والصيانة والحسابات اليومية فقط ويخفي الأدوات الإضافية'
+                            : 'Keep menus focused on daily scan, repair, and billing; hide consumer extras',
+                        style: const TextStyle(fontSize: 12),
+                      ),
+                      value: obdState.workshopFocusMode,
+                      activeColor: AppColors.primaryYellow,
+                      onChanged: (val) => obdState.setWorkshopFocusMode(val),
+                    ),
+                  ),
+                  const Divider(),
+                  OutlinedButton.icon(
+                    icon: const Icon(Icons.playlist_add_check),
+                    label: Text(
+                      obdState.isArabic ? 'إدارة قائمة أسعار القطع والمصنعيات' : 'Manage Parts & Labour Catalog',
+                    ),
+                    onPressed: () => _openCatalogManager(context, obdState.isArabic),
+                  ),
+                ],
+              ),
+            ),
+
+            const SizedBox(height: 16),
+
             // Cloud Backup & Fleet Sync button
             SizedBox(
               width: double.infinity,
@@ -418,6 +463,125 @@ class _WorkshopSettingsScreenState extends State<WorkshopSettingsScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _openCatalogManager(BuildContext context, bool isAr) async {
+    await showModalBottomSheet(
+      context: context,
+      isScrollControlled: true,
+      builder: (ctx) {
+        return StatefulBuilder(
+          builder: (ctx, setSheetState) {
+            return FutureBuilder<List<ServiceCatalogItem>>(
+              future: WorkshopStore.catalog(),
+              builder: (_, snap) {
+                final list = snap.data ?? const <ServiceCatalogItem>[];
+                return DraggableScrollableSheet(
+                  expand: false,
+                  initialChildSize: 0.7,
+                  builder: (_, sc) => Padding(
+                    padding: const EdgeInsets.all(14),
+                    child: Column(
+                      children: [
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              isAr ? 'قائمة القطع والمصنعيات' : 'Workshop Parts & Labour Catalog',
+                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 15),
+                            ),
+                            TextButton.icon(
+                              icon: const Icon(Icons.add),
+                              label: Text(isAr ? 'إضافة' : 'Add'),
+                              onPressed: () async {
+                                await _showAddCatalogDialog(ctx, isAr);
+                                setSheetState(() {});
+                              },
+                            ),
+                          ],
+                        ),
+                        const Divider(),
+                        Expanded(
+                          child: ListView.builder(
+                            controller: sc,
+                            itemCount: list.length,
+                            itemBuilder: (_, idx) {
+                              final item = list[idx];
+                              return ListTile(
+                                leading: Icon(item.isLabour ? Icons.build : Icons.settings),
+                                title: Text(item.displayName(isAr)),
+                                subtitle: Text('${item.category} • ${item.defaultPrice.toStringAsFixed(0)} EGP'),
+                                trailing: IconButton(
+                                  icon: const Icon(Icons.delete_outline, color: AppColors.dangerRed),
+                                  onPressed: () async {
+                                    await WorkshopStore.deleteCatalogItem(item.id);
+                                    setSheetState(() {});
+                                  },
+                                ),
+                              );
+                            },
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                );
+              },
+            );
+          },
+        );
+      },
+    );
+  }
+
+  Future<void> _showAddCatalogDialog(BuildContext context, bool isAr) async {
+    final nameCtrl = TextEditingController();
+    final priceCtrl = TextEditingController();
+    bool isLabour = true;
+    await showDialog<void>(
+      context: context,
+      builder: (dCtx) => StatefulBuilder(
+        builder: (dCtx, setD) => AlertDialog(
+          title: Text(isAr ? 'بند خدمة / قطعة جديدة' : 'New Catalog Item'),
+          content: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TextField(controller: nameCtrl, decoration: InputDecoration(labelText: isAr ? 'الاسم' : 'Name')),
+              TextField(controller: priceCtrl, keyboardType: TextInputType.number, decoration: InputDecoration(labelText: isAr ? 'السعر الافتراضي (ج.م)' : 'Default Price (EGP)')),
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: Text(isAr ? 'مصنعية / عمل' : 'Labour item'),
+                value: isLabour,
+                onChanged: (v) => setD(() => isLabour = v),
+              ),
+            ],
+          ),
+          actions: [
+            TextButton(onPressed: () => Navigator.pop(dCtx), child: Text(isAr ? 'إلغاء' : 'Cancel')),
+            ElevatedButton(
+              onPressed: () async {
+                final n = nameCtrl.text.trim();
+                final p = double.tryParse(priceCtrl.text.trim()) ?? 0;
+                if (n.isNotEmpty) {
+                  await WorkshopStore.saveCatalogItem(
+                    ServiceCatalogItem(
+                      id: WorkshopStore.newId(),
+                      name: n,
+                      isLabour: isLabour,
+                      defaultPrice: p < 0 ? 0 : p,
+                    ),
+                  );
+                }
+                if (dCtx.mounted) Navigator.pop(dCtx);
+              },
+              child: Text(isAr ? 'حفظ' : 'Save'),
+            ),
+          ],
+        ),
+      ),
+    );
+    nameCtrl.dispose();
+    priceCtrl.dispose();
   }
 
   Widget _buildTextField(

@@ -110,6 +110,41 @@ class FlightRecordingSession {
         'frames': frames.map((f) => f.toJson()).toList(),
       };
 
+  /// Detects notable road-test events (overheat, severe trim skew, low voltage under load).
+  List<FlightAnomalyMarker> anomalyMarkers() {
+    final out = <FlightAnomalyMarker>[];
+    String? lastKind;
+    for (final f in frames) {
+      String? kind;
+      String? labelEn;
+      String? labelAr;
+      if (f.coolantTemp >= 103.0) {
+        kind = 'overheat';
+        labelEn = 'Coolant ${f.coolantTemp.toStringAsFixed(0)}°C';
+        labelAr = 'حرارة عالية ${f.coolantTemp.toStringAsFixed(0)}°م';
+      } else if ((f.stft + f.ltft).abs() >= 15.0) {
+        kind = 'trim';
+        final sum = f.stft + f.ltft;
+        labelEn = 'Fuel Trim ${sum >= 0 ? "+" : ""}${sum.toStringAsFixed(1)}%';
+        labelAr = 'انحراف وقود ${sum >= 0 ? "+" : ""}${sum.toStringAsFixed(1)}%';
+      } else if (f.rpm >= 1000 && f.batteryVoltage > 5.0 && f.batteryVoltage < 12.2) {
+        kind = 'voltage';
+        labelEn = 'Low Charge ${f.batteryVoltage.toStringAsFixed(1)}V';
+        labelAr = 'شحن ضعيف ${f.batteryVoltage.toStringAsFixed(1)} فولت';
+      }
+      if (kind != null && kind != lastKind) {
+        out.add(FlightAnomalyMarker(
+          timestampMs: f.timestampMs,
+          kind: kind,
+          labelEn: labelEn!,
+          labelAr: labelAr!,
+        ));
+      }
+      lastKind = kind;
+    }
+    return out;
+  }
+
   factory FlightRecordingSession.fromJson(Map<String, dynamic> json) => FlightRecordingSession(
         id: json['id'] ?? '',
         vehicleTitle: json['vehicleTitle'] ?? 'Vehicle',
@@ -119,4 +154,18 @@ class FlightRecordingSession {
                 .toList() ??
             [],
       );
+}
+
+class FlightAnomalyMarker {
+  final int timestampMs;
+  final String kind;
+  final String labelEn;
+  final String labelAr;
+
+  const FlightAnomalyMarker({
+    required this.timestampMs,
+    required this.kind,
+    required this.labelEn,
+    required this.labelAr,
+  });
 }
